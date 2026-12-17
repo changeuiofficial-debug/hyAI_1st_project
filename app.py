@@ -3,6 +3,7 @@
 시험 데이터 800행을 모델에 넣었을 때 모델이 고장 위치와 단계를 뭐라고 말했는지,
 데이터가 학습용과 시험용으로 어떻게 나뉘었는지, 고장마다 센서 값이 정상과 어떻게 다른지,
 시험 성적이 어느 정도인지를 탭으로 보여 줍니다.
+설비 그림 탭에서는 냉동기 그림을 누르면, 센서 숫자가 정상값에서 그 고장 값으로 움직입니다.
 직접 실행하는 명령은 README에 있습니다.
 """
 
@@ -11,8 +12,11 @@ import json
 import joblib
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.config import FAULT_KO, MODEL_PATH, OUTPUT_DIR, TEST_CSV, TRAIN_CSV
+from src.data import keep_labels, load_raw
+from src.diagram import interactive_board
 from src.model import predict_frame
 
 
@@ -44,7 +48,7 @@ st.set_page_config(page_title="증발기 제외 고장 위치 평가", layout="w
 
 metrics_path = OUTPUT_DIR / "metrics.json"
 if not metrics_path.exists():
-    st.error("결과가 없습니다. frostbyte_no_evap 폴더에서 train.py를 먼저 실행하세요.")
+    st.error("결과가 없습니다. frostbyte_no_evap 폴더에서 uv run python -m src.train 을 먼저 실행하세요.")
     st.stop()
 
 metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
@@ -57,12 +61,25 @@ st.write(
     "증발기 온도 센서는 다른 고장을 구분하는 측정값이라 입력에 남겨 두었습니다."
 )
 
-tab_predict, tab_data, tab_sensor, tab_score = st.tabs(["예측 확인", "데이터 구성", "센서 변화", "모델 성능"])
+tab_machine, tab_predict, tab_data, tab_sensor, tab_score = st.tabs(
+    ["설비 그림", "예측 확인", "데이터 구성", "센서 변화", "모델 성능"]
+)
+
+@st.cache_data(show_spinner=False)
+def kept_records() -> pd.DataFrame:
+    """증발기 유량 감소를 뺀 원본 기록을 읽어 온다."""
+    return keep_labels(load_raw())
+
+
+# 그림의 자리를 누르면 그 위에 얹힌 센서 숫자가 정상값에서 고장값으로 움직인다.
+with tab_machine:
+    components.html(interactive_board(kept_records()), height=640, scrolling=False)
+    st.caption("정상, 뜨거운 쪽 판, 오른쪽 위 높은 압력, 차가운 쪽 판이나 압축기를 누르면 센서 숫자가 그 값으로 움직입니다.")
 
 # dataset/test/test.csv 전체를 모델에 넣고, 행마다 모델이 출력한 위치와 단계를 보여 준다.
 with tab_predict:
     if not MODEL_PATH.exists():
-        st.error("모델 파일이 없습니다. train.py를 먼저 실행하세요.")
+        st.error("모델 파일이 없습니다. uv run python -m src.train 을 먼저 실행하세요.")
     else:
         output = test_model_output(MODEL_PATH.stat().st_mtime)
         location_hit = int((output["위치 결과"] == "맞음").sum())
