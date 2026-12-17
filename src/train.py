@@ -14,7 +14,7 @@ import pandas as pd
 
 from src.config import EXCLUDED_LABEL, FAULT_KO, FEATURE_COLUMNS, MODEL_PATH, OUTPUT_DIR
 from src.data import keep_labels, load_raw, load_splits
-from src.model import evaluate, train_models
+from src.model_rf import evaluate, train_models
 from src.plotting import save_class_counts, save_confusion, save_importance
 from src.signatures import save_signatures
 

@@ -17,7 +17,7 @@ import streamlit.components.v1 as components
 from src.config import FAULT_KO, MODEL_PATH, OUTPUT_DIR, TEST_CSV, TRAIN_CSV
 from src.data import keep_labels, load_raw
 from src.diagram import interactive_board
-from src.model import predict_frame
+from src.model_rf import predict_frame
 
 
 @st.cache_data(show_spinner=False)
