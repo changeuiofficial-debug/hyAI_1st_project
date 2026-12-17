@@ -28,9 +28,9 @@ def keep_labels(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_splits():
-    """split_dataset.py가 저장한 학습 CSV와 시험 CSV를 읽는다."""
+    """src.split_dataset이 저장한 학습 CSV와 시험 CSV를 읽는다."""
     if not TRAIN_CSV.exists() or not TEST_CSV.exists():
-        raise FileNotFoundError("dataset/train/train.csv 또는 dataset/test/test.csv 가 없습니다. split_dataset.py를 먼저 실행하세요.")
+        raise FileNotFoundError("dataset/train/train.csv 또는 dataset/test/test.csv 가 없습니다. python -m src.split_dataset 을 먼저 실행하세요.")
     train = pd.read_csv(TRAIN_CSV)
     test = pd.read_csv(TEST_CSV)
     train["SL"] = train["SL"].astype(int)
