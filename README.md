@@ -2,6 +2,8 @@
 
 원본 5,000행에서 증발기 유량 감소 1,000행을 빼고, 남은 4개 클래스로 고장 위치와 강도를 학습합니다. 결과 그림은 화면과 `outputs` 폴더에서 볼 수 있습니다.
 
+증발기 유량 감소는 전력 사용량 증가에 따른 전기 요금 영향이 크지 않다고 판단해 평가 대상에서 제외했습니다.
+
 ```powershell
 cd C:\Users\user\Desktop\project_2\frostbyte_no_evap
 uv sync
@@ -14,7 +16,7 @@ uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766
 
 `src.split_dataset`이 원본 CSV를 `dataset/train/train.csv`와 `dataset/test/test.csv`로 나눕니다. 시험은 클래스마다 200행이고, 강도 개수는 원래 비율입니다.
 
-데이터는 상위 폴더의 `FrostByte_2019.csv`를 읽습니다.
+데이터는 `dataset/raw/FrostByte_2019.csv`를 읽습니다.
 
 ## 시각화해서 보기
 

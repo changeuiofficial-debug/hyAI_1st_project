@@ -9,10 +9,9 @@ from pathlib import Path
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
-WORKSPACE_DIR = PROJECT_DIR.parent
 
-# 원본 CSV는 이 프로젝트 폴더의 한 단계 위에 있다.
-DATA_PATH = WORKSPACE_DIR / "FrostByte_2019.csv"
+# 원본 CSV는 프로젝트 안의 dataset/raw 폴더에 있다.
+DATA_PATH = PROJECT_DIR / "dataset" / "raw" / "FrostByte_2019.csv"
 OUTPUT_DIR = PROJECT_DIR / "outputs"
 MODEL_PATH = OUTPUT_DIR / "model.joblib"
 DATASET_DIR = PROJECT_DIR / "dataset"
