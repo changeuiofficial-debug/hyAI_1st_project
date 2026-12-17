@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>냉동기 고장 진단 및 센서 인터랙티브 시각화</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Korean Font: Pretendard & Noto Sans KR -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    * {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    }
+
+    /* Blueprint background grid */
+    .blueprint-bg {
+      background-color: #0f1923;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
+    }
+
+    /* Animated dashed flow lines */
+    @keyframes flowForward {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowSlow {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .flow-fast {
+      stroke-dasharray: 8 6;
+      animation: flowForward 0.7s linear infinite;
+    }
+    .flow-medium {
+      stroke-dasharray: 7 5;
+      animation: flowForward 1.1s linear infinite;
+    }
+    .flow-slow {
+      stroke-dasharray: 6 6;
+      animation: flowSlow 1.8s linear infinite;
+    }
+
+    /* Pulsing fault highlight glow */
+    @keyframes faultPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.85)) drop-shadow(0 0 14px rgba(244, 63, 94, 0.55));
+        stroke: #fb7185;
+      }
+      50% {
+        filter: drop-shadow(0 0 14px rgba(251, 113, 133, 1)) drop-shadow(0 0 28px rgba(225, 29, 72, 0.8));
+        stroke: #fda4af;
+      }
+    }
+    .fault-highlight {
+      animation: faultPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Subtle hover & transition for badges */
+    .sensor-badge {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+    .sensor-badge:hover {
+      transform: translateY(-2px) scale(1.03);
+      z-index: 40;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(148, 163, 184, 0.5);
+    }
+
+    /* Custom scrollbar for comparison table on small screens */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+
+  <!-- Main Container -->
+  <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Top Header -->
+    <header class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-200/70 text-slate-700 text-xs font-semibold mb-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          FrostByte 2019 데이터셋 기반
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          냉동기 사이클 고장별 센서 변화 시각화
+        </h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-sky-400"></span> 냉각수 / 냉수</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-rose-400"></span> 고압 고온 냉매</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-violet-400"></span> 저압 저온 냉매</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1 rounded-full bg-amber-400"></span> 오일 순환</span>
+      </div>
+    </header>
+
+    <!-- Main Split Panel (Left: Dark Blueprint Diagram ~62%, Right: Control Panel ~38%) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- Left: Interactive SVG Blueprint Diagram (7.5/12 cols -> ~62%) -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col">
+        <div class="relative blueprint-bg rounded-2xl border border-slate-700/80 shadow-xl overflow-hidden w-full aspect-[16/11] sm:aspect-[16/10] min-h-[380px]">
+          
+          <!-- Subtle top-left status label -->
+          <div class="absolute top-3 left-3 z-20 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/75 border border-slate-700/80 text-[11px] text-slate-300 backdrop-blur-sm">
+            <span id="diagram-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="diagram-status-text">정상 운전 상태</span>
+          </div>
+
+          <!-- Interactive SVG Chiller Cycle Diagram -->
+          <svg id="chiller-svg" viewBox="0 0 920 570" class="w-full h-full select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Glow filter for subtle elements -->
+              <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <!-- Metallic tank gradient -->
+              <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e293b" />
+                <stop offset="35%" stop-color="#475569" />
+                <stop offset="70%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="metalGradVert" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#475569" />
+                <stop offset="50%" stop-color="#1e293b" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="towerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#334155" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+
+            <!-- ======================== PIPING / FLOW LINES ======================== -->
+            <!-- 1. Cooling Water Loop (Blue) : Cooling Tower <-> Condenser -->
+            <!-- Tower to Condenser Inlet (TCI) -->
+            <path id="pipe-cw-in" d="M 190 135 L 110 135 L 110 215 L 250 215" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 190 135 L 110 135 L 110 215 L 250 215" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="flow-medium" />
+            <!-- Condenser Outlet (TCO) back to Tower -->
+            <path id="pipe-cw-out" d="M 290 190 L 290 155 L 250 155 L 250 120" fill="none" stroke="#0369a1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 290 190 L 290 155 L 250 155 L 250 120" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="flow-medium" />
+
+            <!-- 2. Chilled Water Loop (Cyan/Blue) : Evaporator <-> Load -->
+            <!-- Load to Evaporator Inlet (TEI) -->
+            <path id="pipe-chw-in" d="M 75 455 L 245 455" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" opacity="0.35" />
+            <path d="M 75 455 L 245 455" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" class="flow-medium" />
+            <!-- Evaporator Outlet (TEO) to Load -->
+            <path id="pipe-chw-out" d="M 245 410 L 135 410 L 135 340 L 75 340" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 245 410 L 135 410 L 135 340 L 75 340" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="flow-medium" />
+
+            <!-- 3. High-Pressure Hot Refrigerant (Red/Pink) : Compressor -> Oil Sep -> Condenser -> Expansion Valve -->
+            <path id="pipe-ref-dis" d="M 655 185 L 655 120 L 420 120 L 420 215 L 380 215" fill="none" stroke="#e11d48" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.32" />
+            <path d="M 655 185 L 655 120 L 420 120 L 420 215 L 380 215" fill="none" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="flow-fast" />
+
+            <!-- Condenser Liquid Out -> Expansion Valve -->
+            <path id="pipe-ref-liq" d="M 325 295 L 325 355 L 405 355 L 405 405" fill="none" stroke="#be123c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 325 295 L 325 355 L 405 355 L 405 405" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="flow-medium" />
+
+            <!-- 4. Low-Pressure Cold Refrigerant (Purple / Light Blue) : Expansion Valve -> Evaporator -> Compressor -->
+            <!-- Expansion Valve to Evaporator -->
+            <path id="pipe-ref-exp" d="M 390 432 L 365 432" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" opacity="0.4" />
+            <path d="M 390 432 L 365 432" fill="none" stroke="#c084fc" stroke-width="2.6" stroke-linecap="round" class="flow-fast" />
+            <!-- Evaporator to Compressor Suction -->
+            <path id="pipe-ref-suc" d="M 365 470 L 520 470 L 655 470 L 655 345" fill="none" stroke="#6366f1" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 365 470 L 520 470 L 655 470 L 655 345" fill="none" stroke="#a78bfa" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="flow-fast" />
+
+            <!-- 5. Oil Loop (Yellow/Amber) : Oil Separator -> Oil Cooler -> Compressor -->
+            <path id="pipe-oil-1" d="M 595 160 L 525 160 L 525 255" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <path d="M 595 160 L 525 160 L 525 255" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flow-slow" />
+            <path id="pipe-oil-2" d="M 545 280 L 605 280" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" opacity="0.35" />
+            <path d="M 545 280 L 605 280" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" class="flow-slow" />
+
+
+            <!-- ======================== COMPONENTS ======================== -->
+
+            <!-- 1. 냉각탑 (Cooling Tower) -->
+            <g id="comp-tower" class="transition-all duration-300">
+              <rect x="190" y="38" width="105" height="98" rx="10" fill="url(#towerGrad)" stroke="#475569" stroke-width="2" />
+              <!-- Louvers / fill pattern -->
+              <line x1="205" y1="68" x2="280" y2="68" stroke="#38bdf8" stroke-width="1.5" opacity="0.4" />
+              <line x1="205" y1="80" x2="280" y2="80" stroke="#38bdf8" stroke-width="1.5" opacity="0.4" />
+              <line x1="205" y1="92" x2="280" y2="92" stroke="#38bdf8" stroke-width="1.5" opacity="0.4" />
+              <line x1="205" y1="104" x2="280" y2="104" stroke="#38bdf8" stroke-width="1.5" opacity="0.4" />
+              <!-- Top Fan -->
+              <ellipse cx="242" cy="40" rx="28" ry="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+              <text x="242" y="25" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">냉각탑 (바깥에 열 날리는 탑)</text>
+            </g>
+
+            <!-- Cooling Water Pump -->
+            <g id="comp-cw-pump" class="transition-all duration-300">
+              <circle cx="110" cy="180" r="17" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <polygon points="106,172 106,188 120,180" fill="#38bdf8" />
+              <text x="110" y="210" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">냉각수 펌프</text>
+            </g>
+
+            <!-- Chilled Water Pump -->
+            <g id="comp-chw-pump" class="transition-all duration-300">
+              <circle cx="155" cy="455" r="17" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <polygon points="150,447 150,463 164,455" fill="#38bdf8" />
+              <text x="155" y="485" text-anchor="middle" fill="#94a3b8" font-size="10.5" font-weight="600">냉수 펌프</text>
+            </g>
+
+            <!-- 2. 응축기 (Condenser) -->
+            <g id="comp-condenser" class="transition-all duration-300">
+              <rect x="250" y="188" width="130" height="106" rx="14" fill="url(#metalGradVert)" stroke="#64748b" stroke-width="2.2" />
+              <!-- Heat exchanger plates -->
+              <rect x="268" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#fb7185" stroke-width="0.9" opacity="0.85" />
+              <rect x="286" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#fb7185" stroke-width="0.9" opacity="0.85" />
+              <rect x="304" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#38bdf8" stroke-width="0.9" opacity="0.85" />
+              <rect x="322" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#fb7185" stroke-width="0.9" opacity="0.85" />
+              <rect x="340" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#38bdf8" stroke-width="0.9" opacity="0.85" />
+              <rect x="358" y="203" width="9" height="76" rx="3" fill="#475569" stroke="#fb7185" stroke-width="0.9" opacity="0.85" />
+              <text x="315" y="179" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">응축기 (뜨거운 쪽 판)</text>
+            </g>
+
+            <!-- 3. 팽창밸브 (Expansion Valve) -->
+            <g id="comp-expansion" class="transition-all duration-300">
+              <polygon points="390,414 420,414 405,432" fill="#334155" stroke="#c084fc" stroke-width="2" />
+              <polygon points="390,450 420,450 405,432" fill="#334155" stroke="#f43f5e" stroke-width="2" />
+              <circle cx="405" cy="432" r="5" fill="#e2e8f0" />
+              <text x="405" y="395" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700">팽창밸브</text>
+              <text x="405" y="408" text-anchor="middle" fill="#94a3b8" font-size="9.5">(좁은 구멍)</text>
+            </g>
+
+            <!-- 4. 증발기 (Evaporator) -->
+            <g id="comp-evaporator" class="transition-all duration-300">
+              <rect x="245" y="392" width="120" height="104" rx="14" fill="url(#metalGradVert)" stroke="#64748b" stroke-width="2.2" />
+              <!-- Plates -->
+              <rect x="262" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#a78bfa" stroke-width="0.9" opacity="0.85" />
+              <rect x="279" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#38bdf8" stroke-width="0.9" opacity="0.85" />
+              <rect x="296" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#a78bfa" stroke-width="0.9" opacity="0.85" />
+              <rect x="313" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#38bdf8" stroke-width="0.9" opacity="0.85" />
+              <rect x="330" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#a78bfa" stroke-width="0.9" opacity="0.85" />
+              <rect x="347" y="406" width="8.5" height="76" rx="3" fill="#475569" stroke="#38bdf8" stroke-width="0.9" opacity="0.85" />
+              <text x="305" y="514" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">증발기 (차가운 쪽 판)</text>
+            </g>
+
+            <!-- 5. 오일 필터 & 오일 쿨러 (Oil Cooler / Filter) -->
+            <g id="comp-oil-cooler" class="transition-all duration-300">
+              <rect x="498" y="255" width="52" height="58" rx="8" fill="url(#metalGrad)" stroke="#fbbf24" stroke-width="1.8" />
+              <line x1="506" y1="268" x2="542" y2="268" stroke="#fbbf24" stroke-width="1.2" opacity="0.6" />
+              <line x1="506" y1="278" x2="542" y2="278" stroke="#fbbf24" stroke-width="1.2" opacity="0.6" />
+              <line x1="506" y1="288" x2="542" y2="288" stroke="#fbbf24" stroke-width="1.2" opacity="0.6" />
+              <line x1="506" y1="298" x2="542" y2="298" stroke="#fbbf24" stroke-width="1.2" opacity="0.6" />
+              <text x="524" y="246" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">기름 식히개</text>
+              <text x="524" y="328" text-anchor="middle" fill="#94a3b8" font-size="9.5">(오일 쿨러)</text>
+            </g>
+
+            <!-- Oil Separator -->
+            <g id="comp-oil-sep" class="transition-all duration-300">
+              <rect x="595" y="138" width="38" height="72" rx="14" fill="url(#metalGrad)" stroke="#fbbf24" stroke-width="1.8" />
+              <text x="614" y="128" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">기름 거르개</text>
+            </g>
+
+            <!-- 6. 압축기 (Compressor) & 전기모터 (Motor) -->
+            <g id="comp-compressor" class="transition-all duration-300">
+              <!-- Compressor body -->
+              <rect x="605" y="190" width="100" height="158" rx="20" fill="url(#metalGrad)" stroke="#94a3b8" stroke-width="2.5" />
+              <!-- Internal pistons / scroll detail -->
+              <rect x="625" y="218" width="60" height="38" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+              <circle cx="655" cy="237" r="11" fill="#334155" stroke="#fb7185" stroke-width="1.5" />
+              <!-- Motor section -->
+              <rect x="625" y="272" width="60" height="52" rx="6" fill="#0f172a" stroke="#475569" stroke-width="1.5" />
+              <line x1="635" y1="278" x2="635" y2="318" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+              <line x1="648" y1="278" x2="648" y2="318" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+              <line x1="661" y1="278" x2="661" y2="318" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+              <line x1="674" y1="278" x2="674" y2="318" stroke="#f59e0b" stroke-width="2" opacity="0.6" />
+              <text x="655" y="370" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="700">압축기 · 전기모터</text>
+            </g>
+
+            <!-- Sensor anchor dots on pipes -->
+            <circle cx="170" cy="215" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" /> <!-- TCI -->
+            <circle cx="290" cy="155" r="5" fill="#f43f5e" stroke="#0f172a" stroke-width="2" /> <!-- TCO -->
+            <circle cx="195" cy="455" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" /> <!-- TEI -->
+            <circle cx="195" cy="410" r="5" fill="#7dd3fc" stroke="#0f172a" stroke-width="2" /> <!-- TEO -->
+            <circle cx="520" cy="120" r="5" fill="#fb7185" stroke="#0f172a" stroke-width="2" /> <!-- PRC -->
+            <circle cx="655" cy="155" r="5" fill="#fb7185" stroke="#0f172a" stroke-width="2" /> <!-- TR_dis -->
+            <circle cx="600" cy="470" r="5" fill="#a78bfa" stroke="#0f172a" stroke-width="2" /> <!-- T_suc -->
+            <circle cx="535" cy="470" r="5" fill="#818cf8" stroke="#0f172a" stroke-width="2" /> <!-- PRE -->
+            <circle cx="705" cy="298" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="2" /> <!-- kW -->
+
+            <!-- Load labels on far left -->
+            <text x="48" y="344" text-anchor="middle" fill="#7dd3fc" font-size="10.5" font-weight="600">실내로</text>
+            <text x="48" y="459" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="600">복귀수</text>
+          </svg>
+
+          <!-- ======================== FLOATING SENSOR BADGE CARDS ======================== -->
+          <!-- Positioned relative to the blueprint container using percentage coordinates -->
+          <div id="badges-layer" class="absolute inset-0 pointer-events-none"></div>
+
+        </div>
+      </section>
+
+      <!-- Right: Clean Control & Explanation Panel (~38%) -->
+      <aside class="lg:col-span-5 xl:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-lg p-5 sm:p-6 flex flex-col justify-between">
+        <div>
+          <!-- Fault Selector Pill Buttons -->
+          <div class="mb-5">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">고장 유형 선택</label>
+            <div id="fault-buttons" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Active Fault Title -->
+          <h2 id="active-fault-title" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-3">
+            정상
+          </h2>
+
+          <!-- Severity Level (SL) Pill Buttons -->
+          <div id="sl-section" class="mb-5 min-h-[42px]">
+            <div id="sl-buttons" class="flex flex-wrap items-center gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Dynamic Summary Text -->
+          <div id="diagnosis-card" class="mb-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-500">실시간 진단 상태</span>
+              <span id="status-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">정상 운전</span>
+            </div>
+            <div id="diagnosis-details" class="text-sm text-slate-700 space-y-1.5">
+              <!-- Populated by JS -->
+            </div>
+            <p id="summary-text" class="text-[15px] font-semibold text-slate-900 leading-relaxed pt-1 border-t border-slate-200/70">
+              현재 냉동기가 정상적으로 운전되고 있습니다. 모든 압력, 온도 및 소비전력 수치가 안정적인 범위 내에 유지되고 있습니다.
+            </p>
+          </div>
+
+          <!-- Physical Explanation Box -->
+          <div class="mb-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              현재 상태 및 주요 변화 원인
+            </h3>
+            <p id="explanation-text" class="text-sm text-slate-700 leading-relaxed bg-blue-50/50 border border-blue-100 rounded-xl p-3.5">
+              모든 설비가 정상적으로 작동하며 열교환과 냉매 순환이 균형을 이루고 있는 기준 상태입니다. 상단의 고장 유형 버튼을 눌러 각 고장 시 센서 값의 변화를 비교해 보세요.
+            </p>
+          </div>
+        </div>
+
+        <!-- Required Footer Note -->
+        <div class="pt-4 border-t border-slate-100">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            <span class="font-semibold text-blue-500">파란 숫자</span>는 정상 운전 대비 올라간 값이고,
+            <span class="font-semibold text-orange-500">주황 숫자</span>는 내려간 값입니다.
+          </p>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Below Main Split Panel: Detailed Sensor Comparison Table (All 17 Sensors) -->
+    <section class="mt-8 bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden">
+      <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">전체 센서 상세 비교표 (17개 항목)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">정상 운전 기준값 대비 현재 선택된 상태의 센서 수치 및 변화량</p>
+        </div>
+        <div id="table-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 self-start sm:self-auto">
+          정상 운전
+        </div>
+      </div>
+
+      <div class="overflow-x-auto table-scroll">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 text-slate-500 text-xs font-semibold border-b border-slate-200">
+              <th class="px-4 sm:px-6 py-3 whitespace-nowrap">센서 코드</th>
+              <th class="px-4 py-3 whitespace-nowrap">한글 설명</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">정상 기준값</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">현재 수치</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">변화량 (Δ)</th>
+              <th class="px-4 sm:px-6 py-3 min-w-[140px] whitespace-nowrap">상대 변화 막대</th>
+            </tr>
+          </thead>
+          <tbody id="sensor-table-body" class="divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ======================== APPLICATION SCRIPT ======================== -->
+  <script>
+    // EXACT data from FrostByte_2019.csv
+    const DATASET = {
+      "NORMAL_SL0": {"label": "NORMAL", "sl": 0, "count": 1000, "values": {"TEI": 10.0, "TEO": 6.9, "TCI": 28.0, "TCO": 31.8, "PRC": 14.0, "PRE": 4.9, "TR_dis": 50.4, "T_suc": 7.0, "kW": 17.7, "COP": 4.5, "TEA": 2.5, "TCA": 5.5, "Tsh_dis": 13.0, "Tsh_suc": 2.9, "TO_feed": 37.1, "Cond_Capacity": 107.1, "Evap_Capacity": 75.8}},
+      "CONDENSER_FLOW_SL1": {"label": "CONDENSER_FLOW", "sl": 1, "count": 258, "values": {"TEI": 10.0, "TEO": 6.9, "TCI": 28.0, "TCO": 31.3, "PRC": 13.5, "PRE": 4.9, "TR_dis": 47.6, "T_suc": 6.6, "kW": 14.6, "COP": 4.6, "TEA": 2.2, "TCA": 5.2, "Tsh_dis": 12.2, "Tsh_suc": 2.7, "TO_feed": 34.3, "Cond_Capacity": 89.3, "Evap_Capacity": 65.5}},
+      "CONDENSER_FLOW_SL2": {"label": "CONDENSER_FLOW", "sl": 2, "count": 265, "values": {"TEI": 10.0, "TEO": 6.9, "TCI": 27.9, "TCO": 31.9, "PRC": 13.9, "PRE": 4.9, "TR_dis": 50.2, "T_suc": 6.6, "kW": 16.7, "COP": 4.5, "TEA": 2.5, "TCA": 6.0, "Tsh_dis": 12.2, "Tsh_suc": 2.6, "TO_feed": 36.9, "Cond_Capacity": 105.0, "Evap_Capacity": 77.9}},
+      "CONDENSER_FLOW_SL3": {"label": "CONDENSER_FLOW", "sl": 3, "count": 268, "values": {"TEI": 5.1, "TEO": 3.5, "TCI": 28.2, "TCO": 34.3, "PRC": 14.9, "PRE": 4.6, "TR_dis": 51.4, "T_suc": 5.0, "kW": 18.8, "COP": 3.9, "TEA": 2.5, "TCA": 5.5, "Tsh_dis": 12.1, "Tsh_suc": 3.2, "TO_feed": 40.0, "Cond_Capacity": 104.2, "Evap_Capacity": 74.2}},
+      "CONDENSER_FLOW_SL4": {"label": "CONDENSER_FLOW", "sl": 4, "count": 209, "values": {"TEI": 5.1, "TEO": 3.6, "TCI": 28.0, "TCO": 32.8, "PRC": 14.2, "PRE": 4.6, "TR_dis": 50.9, "T_suc": 5.1, "kW": 15.6, "COP": 4.0, "TEA": 2.2, "TCA": 5.3, "Tsh_dis": 12.2, "Tsh_suc": 3.0, "TO_feed": 38.1, "Cond_Capacity": 87.7, "Evap_Capacity": 64.8}},
+      "EVAPORATOR_FLOW_SL1": {"label": "EVAPORATOR_FLOW", "sl": 1, "count": 246, "values": {"TEI": 10.0, "TEO": 6.9, "TCI": 28.0, "TCO": 31.5, "PRC": 13.7, "PRE": 5.0, "TR_dis": 50.1, "T_suc": 7.4, "kW": 16.0, "COP": 4.7, "TEA": 2.3, "TCA": 5.3, "Tsh_dis": 13.4, "Tsh_suc": 2.7, "TO_feed": 36.6, "Cond_Capacity": 102.5, "Evap_Capacity": 74.9}},
+      "EVAPORATOR_FLOW_SL2": {"label": "EVAPORATOR_FLOW", "sl": 2, "count": 250, "values": {"TEI": 10.0, "TEO": 6.3, "TCI": 28.0, "TCO": 32.1, "PRC": 14.3, "PRE": 4.9, "TR_dis": 49.4, "T_suc": 6.5, "kW": 16.0, "COP": 4.6, "TEA": 2.1, "TCA": 5.2, "Tsh_dis": 12.3, "Tsh_suc": 2.7, "TO_feed": 36.7, "Cond_Capacity": 98.8, "Evap_Capacity": 71.3}},
+      "EVAPORATOR_FLOW_SL3": {"label": "EVAPORATOR_FLOW", "sl": 3, "count": 273, "values": {"TEI": 9.9, "TEO": 4.4, "TCI": 28.0, "TCO": 31.5, "PRC": 13.6, "PRE": 4.5, "TR_dis": 49.5, "T_suc": 4.8, "kW": 15.6, "COP": 4.2, "TEA": 2.0, "TCA": 5.0, "Tsh_dis": 12.4, "Tsh_suc": 3.0, "TO_feed": 36.1, "Cond_Capacity": 96.0, "Evap_Capacity": 68.4}},
+      "EVAPORATOR_FLOW_SL4": {"label": "EVAPORATOR_FLOW", "sl": 4, "count": 231, "values": {"TEI": 10.0, "TEO": 3.9, "TCI": 28.0, "TCO": 30.9, "PRC": 13.4, "PRE": 4.6, "TR_dis": 48.3, "T_suc": 5.1, "kW": 16.0, "COP": 4.3, "TEA": 1.8, "TCA": 5.1, "Tsh_dis": 12.7, "Tsh_suc": 2.9, "TO_feed": 33.8, "Cond_Capacity": 95.4, "Evap_Capacity": 67.8}},
+      "NON_CONDENSABLES_SL1": {"label": "NON_CONDENSABLES", "sl": 1, "count": 333, "values": {"TEI": 10.0, "TEO": 7.4, "TCI": 28.0, "TCO": 31.3, "PRC": 14.5, "PRE": 5.1, "TR_dis": 49.8, "T_suc": 8.1, "kW": 15.6, "COP": 4.4, "TEA": 2.3, "TCA": 7.4, "Tsh_dis": 11.2, "Tsh_suc": 3.0, "TO_feed": 36.9, "Cond_Capacity": 101.1, "Evap_Capacity": 71.0}},
+      "NON_CONDENSABLES_SL2": {"label": "NON_CONDENSABLES", "sl": 2, "count": 256, "values": {"TEI": 10.0, "TEO": 7.5, "TCI": 28.0, "TCO": 32.1, "PRC": 16.2, "PRE": 5.1, "TR_dis": 53.2, "T_suc": 7.9, "kW": 16.3, "COP": 4.0, "TEA": 2.3, "TCA": 10.6, "Tsh_dis": 10.9, "Tsh_suc": 2.9, "TO_feed": 39.9, "Cond_Capacity": 90.5, "Evap_Capacity": 62.5}},
+      "NON_CONDENSABLES_SL3": {"label": "NON_CONDENSABLES", "sl": 3, "count": 242, "values": {"TEI": 10.0, "TEO": 8.3, "TCI": 27.9, "TCO": 30.6, "PRC": 16.4, "PRE": 5.4, "TR_dis": 52.2, "T_suc": 8.7, "kW": 13.6, "COP": 3.9, "TEA": 2.0, "TCA": 11.5, "Tsh_dis": 9.3, "Tsh_suc": 2.2, "TO_feed": 36.9, "Cond_Capacity": 77.4, "Evap_Capacity": 56.9}},
+      "NON_CONDENSABLES_SL4": {"label": "NON_CONDENSABLES", "sl": 4, "count": 169, "values": {"TEI": 10.0, "TEO": 8.3, "TCI": 28.0, "TCO": 31.0, "PRC": 16.5, "PRE": 5.4, "TR_dis": 48.7, "T_suc": 8.6, "kW": 13.4, "COP": 3.7, "TEA": 1.9, "TCA": 13.1, "Tsh_dis": 5.8, "Tsh_suc": 2.1, "TO_feed": 36.3, "Cond_Capacity": 76.2, "Evap_Capacity": 55.9}},
+      "REFRIGERANT_LEAK_SL1": {"label": "REFRIGERANT_LEAK", "sl": 1, "count": 571, "values": {"TEI": 10.0, "TEO": 7.6, "TCI": 27.9, "TCO": 30.8, "PRC": 12.9, "PRE": 4.3, "TR_dis": 48.9, "T_suc": 8.1, "kW": 16.1, "COP": 4.1, "TEA": 9.2, "TCA": 4.6, "Tsh_dis": 14.9, "Tsh_suc": 9.6, "TO_feed": 35.0, "Cond_Capacity": 90.4, "Evap_Capacity": 62.0}},
+      "REFRIGERANT_LEAK_SL2": {"label": "REFRIGERANT_LEAK", "sl": 2, "count": 429, "values": {"TEI": 10.0, "TEO": 9.0, "TCI": 28.0, "TCO": 30.1, "PRC": 12.3, "PRE": 3.1, "TR_dis": 46.0, "T_suc": 6.4, "kW": 8.9, "COP": 3.0, "TEA": 17.4, "TCA": 2.5, "Tsh_dis": 13.4, "Tsh_suc": 14.8, "TO_feed": 34.9, "Cond_Capacity": 50.3, "Evap_Capacity": 27.5}}
+    };
+
+    // Fault metadata (Korean names, locations, available SLs, highlighted SVG components, physical explanations)
+    const SL_LABELS = {
+      1: { name: "초기 경미 단계", badge: "주의", badgeClass: "bg-amber-100 text-amber-800" },
+      2: { name: "중간 주의 단계", badge: "주의", badgeClass: "bg-orange-100 text-orange-800" },
+      3: { name: "고장 진행 경고 단계", badge: "경고", badgeClass: "bg-rose-100 text-rose-800" },
+      4: { name: "심각 단계", badge: "심각", badgeClass: "bg-red-600 text-white" }
+    };
+
+    const FAULT_META = {
+      NORMAL: {
+        name: "정상",
+        location: "이상 부위 없음 (전 구간 정상)",
+        sls: [],
+        highlights: [],
+        explanation: "모든 설비가 정상적으로 작동하며 열교환과 냉매 순환이 균형을 이루고 있습니다. 상단의 고장 유형 버튼을 눌러 문제가 발생했을 때 각 센서 수치가 어떻게 변하는지 확인해 보세요."
+      },
+      CONDENSER_FLOW: {
+        name: "응축기 유량 감소",
+        location: "응축기 및 냉각수 펌프 계통",
+        sls: [1, 2, 3, 4],
+        highlights: ["comp-condenser", "comp-cw-pump"],
+        explanation: "응축기로 들어가는 냉각수 유량이 줄어들어 뜨거운 냉매가 열을 충분히 버리지 못하고 있습니다. 고장이 심해질수록(SL3~4) 냉각수 출구 온도(TCO)와 응축 압력(PRC)이 올라가고, 압축기가 더 많은 일을 해야 하므로 효율(COP)이 떨어집니다."
+      },
+      EVAPORATOR_FLOW: {
+        name: "증발기 유량 감소",
+        location: "증발기 및 냉수 펌프 계통",
+        sls: [1, 2, 3, 4],
+        highlights: ["comp-evaporator", "comp-chw-pump"],
+        explanation: "증발기를 지나가는 냉수 유량이 줄어들어 적은 양의 물에서 같은 열을 빼앗아야 하므로 증발기 출구 냉수 온도(TEO)가 크게 내려가고 있습니다. 이에 따라 증발 압력(PRE)과 압축기 흡입 온도(T_suc)도 함께 낮아지고 냉동 능력(Evap_Capacity)이 감소합니다."
+      },
+      NON_CONDENSABLES: {
+        name: "불응축 가스",
+        location: "응축기 상단 및 냉매 회로(기름 거르개 주변)",
+        sls: [1, 2, 3, 4],
+        highlights: ["comp-condenser", "comp-oil-sep"],
+        explanation: "냉매 회로 안에 공기 같은 응축되지 않는 가스가 섞여 응축기 상단에 머물며 열교환을 방해하고 있습니다. 그 결과 응축 압력(PRC)과 응축 접근 온도(TCA)가 크게 치솟고, 증발·응축 능력과 효율(COP)이 눈에 띄게 저하됩니다."
+      },
+      REFRIGERANT_LEAK: {
+        name: "냉매 누설",
+        location: "팽창밸브, 증발기 및 압축기 냉매 순환 계통",
+        sls: [1, 2],
+        highlights: ["comp-expansion", "comp-evaporator", "comp-compressor"],
+        explanation: "냉매량이 부족해지면서 증발기와 응축기 모두 압력(PRE, PRC)이 크게 떨어지고 있습니다. 특히 증발기 안에서 냉매가 너무 빨리 기화해 흡입 과열도(Tsh_suc)와 증발 접근 온도(TEA)가 급상승하며, 냉각 능력과 효율(COP)이 급격히 악화됩니다."
+      }
+    };
+
+    // 9 Floating Sensor Badges positioned on the SVG diagram
+    const FLOATING_SENSORS = [
+      { key: "TCI",    label: "TCI",    unit: "°C",  top: "30%", left: "14%" },
+      { key: "TCO",    label: "TCO",    unit: "°C",  top: "18%", left: "31%" },
+      { key: "TEO",    label: "TEO",    unit: "°C",  top: "64%", left: "16%" },
+      { key: "TEI",    label: "TEI",    unit: "°C",  top: "81%", left: "16%" },
+      { key: "PRC",    label: "PRC",    unit: "bar", top: "9%",  left: "56%" },
+      { key: "TR_dis", label: "TR_dis", unit: "°C",  top: "23%", left: "73%" },
+      { key: "T_suc",  label: "T_suc",  unit: "°C",  top: "67%", left: "62%" },
+      { key: "PRE",    label: "PRE",    unit: "bar", top: "82%", left: "51%" },
+      { key: "kW",     label: "kW",     unit: "kW",  top: "52%", left: "80%" }
+    ];
+
+    // All 17 sensors metadata for the Detailed Comparison Table
+    const ALL_SENSORS = [
+      { key: "TEI",           desc: "증발기 입구 냉수 온도",    unit: "°C" },
+      { key: "TEO",           desc: "증발기 출구 냉수 온도",    unit: "°C" },
+      { key: "TCI",           desc: "응축기 입구 냉각수 온도",  unit: "°C" },
+      { key: "TCO",           desc: "응축기 출구 냉각수 온도",  unit: "°C" },
+      { key: "PRC",           desc: "응축 압력",                unit: "bar" },
+      { key: "PRE",           desc: "증발 압력",                unit: "bar" },
+      { key: "TR_dis",        desc: "압축기 토출 온도",         unit: "°C" },
+      { key: "T_suc",         desc: "압축기 흡입 온도",         unit: "°C" },
+      { key: "kW",            desc: "소비 전력",                unit: "kW" },
+      { key: "COP",           desc: "성능 계수 (효율)",         unit: "" },
+      { key: "TEA",           desc: "증발기 접근 온도",         unit: "°C" },
+      { key: "TCA",           desc: "응축기 접근 온도",         unit: "°C" },
+      { key: "Tsh_dis",       desc: "토출 과열도",              unit: "°C" },
+      { key: "Tsh_suc",       desc: "흡입 과열도",              unit: "°C" },
+      { key: "TO_feed",       desc: "오일 공급 온도",           unit: "°C" },
+      { key: "Cond_Capacity", desc: "응축 열량",                unit: "kW" },
+      { key: "Evap_Capacity", desc: "증발(냉동) 능력",          unit: "kW" }
+    ];
+
+    // Current Application State
+    let state = {
+      fault: "NON_CONDENSABLES", // Start with a compelling fault view like the reference image
+      sl: 1
+    };
+
+    // Helper: get dataset record key
+    function getRecordKey(fault, sl) {
+      if (fault === "NORMAL") return "NORMAL_SL0";
+      return `${fault}_SL${sl}`;
+    }
+
+    // Format delta string with sign
+    function formatDelta(delta) {
+      const rounded = Math.round(delta * 10) / 10;
+      if (rounded > 0) return `+${rounded.toFixed(1)}`;
+      if (rounded < 0) return `${rounded.toFixed(1)}`;
+      return "0.0";
+    }
+
+    // Render Fault Selector Buttons
+    function renderFaultButtons() {
+      const container = document.getElementById("fault-buttons");
+      container.innerHTML = "";
+      Object.entries(FAULT_META).forEach(([key, meta]) => {
+        const isActive = state.fault === key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = meta.name;
+        btn.className = isActive
+          ? "px-3.5 py-2 rounded-full text-sm font-bold bg-slate-900 text-white shadow-sm transition-all cursor-pointer"
+          : "px-3.5 py-2 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:border-slate-400 hover:bg-slate-50 transition-all cursor-pointer";
+        btn.addEventListener("click", () => {
+          state.fault = key;
+          if (key === "NORMAL") {
+            state.sl = 0;
+          } else if (!meta.sls.includes(state.sl)) {
+            state.sl = meta.sls[0];
+          }
+          updateUI();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Render Severity Level (SL) Buttons
+    function renderSLButtons() {
+      const container = document.getElementById("sl-buttons");
+      const meta = FAULT_META[state.fault];
+      container.innerHTML = "";
+
+      if (state.fault === "NORMAL") {
+        const badge = document.createElement("span");
+        badge.className = "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        badge.textContent = "고장 없음 (기준 데이터)";
+        container.appendChild(badge);
+        return;
+      }
+
+      [1, 2, 3, 4].forEach(level => {
+        const isAvailable = meta.sls.includes(level);
+        if (!isAvailable) return; // Only show SL1, SL2 for REFRIGERANT_LEAK
+        const isActive = state.sl === level;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `SL${level}`;
+        btn.className = isActive
+          ? "px-4 py-1.5 rounded-full text-sm font-bold bg-rose-800 text-white shadow-sm transition-all cursor-pointer"
+          : "px-4 py-1.5 rounded-full text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:border-rose-300 hover:text-rose-800 transition-all cursor-pointer";
+        btn.addEventListener("click", () => {
+          state.sl = level;
+          updateUI();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Render Floating Sensor Badges on Diagram
+    function renderFloatingBadges(normalVals, currentVals) {
+      const layer = document.getElementById("badges-layer");
+      layer.innerHTML = "";
+
+      FLOATING_SENSORS.forEach(s => {
+        const val = currentVals[s.key];
+        const norm = normalVals[s.key];
+        const delta = Math.round((val - norm) * 10) / 10;
+
+        let borderColor = "border-slate-500/70";
+        let deltaHtml = "";
+
+        if (state.fault !== "NORMAL") {
+          if (delta > 0) {
+            borderColor = "border-blue-400/90";
+            deltaHtml = `<div class="text-[11px] sm:text-xs font-bold text-[#60a5fa] leading-tight">+${delta.toFixed(1)}</div>`;
+          } else if (delta < 0) {
+            borderColor = "border-orange-400/90";
+            deltaHtml = `<div class="text-[11px] sm:text-xs font-bold text-[#fb923c] leading-tight">${delta.toFixed(1)}</div>`;
+          } else {
+            deltaHtml = `<div class="text-[11px] sm:text-xs font-medium text-slate-400 leading-tight">0.0</div>`;
+          }
+        }
+
+        const badge = document.createElement("div");
+        badge.className = `sensor-badge pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 bg-slate-900/88 border ${borderColor} rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 shadow-lg text-left min-w-[66px] sm:min-w-[82px]`;
+        badge.style.top = s.top;
+        badge.style.left = s.left;
+
+        badge.innerHTML = `
+          <div class="text-[9px] sm:text-[10px] font-semibold text-slate-400 tracking-wide leading-none mb-0.5">${s.label}</div>
+          <div class="text-xs sm:text-sm md:text-[15px] font-extrabold text-white leading-tight whitespace-nowrap">${val.toFixed(1)}<span class="text-[10px] sm:text-xs font-semibold text-slate-300 ml-0.5">${s.unit}</span></div>
+          ${deltaHtml}
+        `;
+        layer.appendChild(badge);
+      });
+    }
+
+    // Highlight Affected SVG Components
+    function updateSVGHighlights() {
+      const allCompIds = [
+        "comp-tower", "comp-cw-pump", "comp-chw-pump",
+        "comp-condenser", "comp-expansion", "comp-evaporator",
+        "comp-oil-cooler", "comp-oil-sep", "comp-compressor"
+      ];
+      allCompIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("fault-highlight");
+      });
+
+      const meta = FAULT_META[state.fault];
+      meta.highlights.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("fault-highlight");
+      });
+
+      // Top-left diagram status badge
+      const dot = document.getElementById("diagram-status-dot");
+      const text = document.getElementById("diagram-status-text");
+      if (state.fault === "NORMAL") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        text.textContent = "정상 운전 상태";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-400 animate-pulse";
+        text.textContent = `${meta.name} (SL${state.sl}) 감지됨`;
+      }
+    }
+
+    // Render 17-Sensor Detailed Comparison Table
+    function renderTable(normalVals, currentVals) {
+      const tbody = document.getElementById("sensor-table-body");
+      const tableBadge = document.getElementById("table-badge");
+      const meta = FAULT_META[state.fault];
+
+      if (state.fault === "NORMAL") {
+        tableBadge.textContent = "정상 운전";
+      } else {
+        const slInfo = SL_LABELS[state.sl];
+        tableBadge.textContent = `${meta.name} · SL${state.sl} (${slInfo.name})`;
+      }
+
+      tbody.innerHTML = "";
+
+      ALL_SENSORS.forEach(s => {
+        const norm = normalVals[s.key];
+        const curr = currentVals[s.key];
+        const delta = Math.round((curr - norm) * 10) / 10;
+        const pct = norm !== 0 ? (delta / Math.abs(norm)) * 100 : 0;
+        const barWidth = Math.min(Math.abs(pct) * 2.5, 100); // scaled visually
+
+        let deltaColor = "text-slate-400";
+        let barColor = "bg-slate-300";
+        let barAlign = "justify-start";
+
+        if (delta > 0) {
+          deltaColor = "text-blue-600 font-bold";
+          barColor = "bg-blue-500";
+          barAlign = "justify-start";
+        } else if (delta < 0) {
+          deltaColor = "text-orange-500 font-bold";
+          barColor = "bg-orange-400";
+          barAlign = "justify-end";
+        }
+
+        const unitSuffix = s.unit ? ` <span class="text-slate-400 text-xs">${s.unit}</span>` : "";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50/90 transition-colors";
+        tr.innerHTML = `
+          <td class="px-4 sm:px-6 py-2.5 font-mono text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">${s.key}</td>
+          <td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">${s.desc}</td>
+          <td class="px-4 py-2.5 text-right font-medium text-slate-600 whitespace-nowrap">${norm.toFixed(1)}${unitSuffix}</td>
+          <td class="px-4 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">${curr.toFixed(1)}${unitSuffix}</td>
+          <td class="px-4 py-2.5 text-right whitespace-nowrap ${deltaColor}">${delta > 0 ? "+" : ""}${delta.toFixed(1)}</td>
+          <td class="px-4 sm:px-6 py-2.5">
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex items-center ${barAlign}">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${delta === 0 ? 0 : Math.max(barWidth, 6)}%"></div>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Main UI Update Orchestrator
+    function updateUI() {
+      const normalRecord = DATASET["NORMAL_SL0"];
+      const currentRecord = DATASET[getRecordKey(state.fault, state.sl)];
+      const meta = FAULT_META[state.fault];
+
+      renderFaultButtons();
+      renderSLButtons();
+
+      // Update Right Panel Texts
+      document.getElementById("active-fault-title").textContent = meta.name;
+
+      const statusPill = document.getElementById("status-pill");
+      const detailsEl = document.getElementById("diagnosis-details");
+      const summaryEl = document.getElementById("summary-text");
+
+      if (state.fault === "NORMAL") {
+        statusPill.textContent = "정상 운전";
+        statusPill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700";
+        detailsEl.innerHTML = `
+          <div><span class="font-semibold text-slate-500">운전 부위:</span> <span class="font-bold text-slate-800">${meta.location}</span></div>
+          <div><span class="font-semibold text-slate-500">운전 상태:</span> <span class="font-bold text-emerald-700">안정</span></div>
+        `;
+        summaryEl.textContent = "현재 냉동기가 정상적으로 운전되고 있습니다. 모든 압력, 온도 및 소비전력 수치가 안정적인 범위 내에 유지되고 있습니다.";
+      } else {
+        const slInfo = SL_LABELS[state.sl];
+        statusPill.textContent = slInfo.badge;
+        statusPill.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${slInfo.badgeClass}`;
+        detailsEl.innerHTML = `
+          <div><span class="font-semibold text-slate-500">문제 위치:</span> <span class="font-bold text-slate-900">${meta.location}</span></div>
+          <div><span class="font-semibold text-slate-500">고장 단계:</span> <span class="font-bold text-rose-700">SL${state.sl} (${slInfo.name})</span></div>
+        `;
+        summaryEl.textContent = `현재 ${meta.location} 부위에서 '${meta.name}' 이상이 감지되었습니다. 고장 단계는 SL${state.sl}(${slInfo.name})입니다.`;
+      }
+
+      document.getElementById("explanation-text").textContent = meta.explanation;
+
+      // Update Diagram & Table
+      renderFloatingBadges(normalRecord.values, currentRecord.values);
+      updateSVGHighlights();
+      renderTable(normalRecord.values, currentRecord.values);
+    }
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        updateUI();
+      } catch (err) {
+        console.error("시각화 초기화 중 오류가 발생했습니다:", err);
+      }
+    });
+  </script>
+</body>
+</html>
