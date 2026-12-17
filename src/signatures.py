@@ -112,6 +112,26 @@ def save_signatures(frame: pd.DataFrame, output_dir=OUTPUT_DIR):
     return medians
 
 
+def severity_shift_table(frame: pd.DataFrame, label: str, sl: int) -> tuple[pd.DataFrame, int]:
+    """한 고장 단계의 센서 중앙값을 정상 중앙값과 나란히 만든다."""
+    normal = frame.loc[frame["Label"] == "NORMAL", COMPARE_COLUMNS]
+    chosen = frame.loc[(frame["Label"] == label) & (frame["SL"] == sl), COMPARE_COLUMNS]
+    normal_median = normal.median()
+    chosen_median = chosen.median()
+    scale = normal.std().replace(0, np.nan)
+    table = pd.DataFrame(
+        {
+            "센서": [COMPARE_KO[column] for column in COMPARE_COLUMNS],
+            "정상": [round(float(normal_median[column]), 1) for column in COMPARE_COLUMNS],
+            "이 단계": [round(float(chosen_median[column]), 1) for column in COMPARE_COLUMNS],
+            "차이": [round(float(chosen_median[column] - normal_median[column]), 1) for column in COMPARE_COLUMNS],
+        }
+    )
+    strength = ((chosen_median - normal_median).abs() / scale).fillna(0)
+    table = table.assign(_strength=strength.to_numpy()).sort_values("_strength", ascending=False)
+    return table.drop(columns="_strength"), int(len(chosen))
+
+
 def main():
     save_signatures(keep_labels(load_raw()))
     print("sensor signature images saved")
