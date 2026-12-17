@@ -1,4 +1,10 @@
-"""FrostByte 원본을 dataset/train/train.csv 와 dataset/test/test.csv 로 나눈다."""
+"""원본 기록을 학습용과 시험용 두 파일로 나누는 실행 파일입니다.
+
+증발기 유량 감소는 빼고, 나머지 고장마다 시험 200행을 빼 둡니다.
+그 200행 안에는 고장 단계가 원래 개수 비율과 비슷하게 들어갑니다.
+결과는 dataset/train/train.csv 와 dataset/test/test.csv 입니다.
+같은 행이 학습과 시험에 동시에 들어가지 않는지도 확인합니다.
+"""
 
 from src.data import keep_labels, load_raw
 from src.split_data import build_split, write_split

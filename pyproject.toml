@@ -1,3 +1,4 @@
+# 이 프로젝트가 어떤 파이썬과 어떤 패키지를 쓰는지 적는 파일입니다. 정확한 설치 버전은 uv.lock에 있습니다.
 [project]
 name = "frostbyte-no-evap"
 version = "0.1.0"
