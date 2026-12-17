@@ -1,0 +1,16 @@
+[project]
+name = "frostbyte-no-evap"
+version = "0.1.0"
+description = "증발기 유량 감소를 뺀 FrostByte 고장 위치 평가"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=2.1",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "joblib>=1.4",
+    "streamlit>=1.40",
+]
+
+[tool.uv]
+package = false

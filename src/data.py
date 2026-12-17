@@ -1,0 +1,34 @@
+"""원본 CSV를 읽고, 만들어 둔 학습·시험 CSV를 불러온다."""
+
+import pandas as pd
+
+from src.config import DATA_PATH, EXCLUDED_LABEL, FEATURE_COLUMNS, TEST_CSV, TRAIN_CSV
+
+
+def load_raw(path=DATA_PATH) -> pd.DataFrame:
+    """FrostByte 원본을 읽고, 맨 앞의 번호 열을 row_id로 바꾼다."""
+    frame = pd.read_csv(path)
+    if "Unnamed: 0" in frame.columns:
+        frame = frame.rename(columns={"Unnamed: 0": "row_id"})
+    needed = FEATURE_COLUMNS + ["kW", "Label", "SL"]
+    missing = [column for column in needed if column not in frame.columns]
+    if missing:
+        raise ValueError(f"필요한 열이 없습니다: {missing}")
+    frame["SL"] = frame["SL"].astype(int)
+    return frame
+
+
+def keep_labels(frame: pd.DataFrame) -> pd.DataFrame:
+    """증발기 유량 감소 행을 제거한다."""
+    return frame.loc[frame["Label"] != EXCLUDED_LABEL].reset_index(drop=True)
+
+
+def load_splits():
+    """split_dataset.py가 저장한 학습 CSV와 시험 CSV를 읽는다."""
+    if not TRAIN_CSV.exists() or not TEST_CSV.exists():
+        raise FileNotFoundError("dataset/train/train.csv 또는 dataset/test/test.csv 가 없습니다. split_dataset.py를 먼저 실행하세요.")
+    train = pd.read_csv(TRAIN_CSV)
+    test = pd.read_csv(TEST_CSV)
+    train["SL"] = train["SL"].astype(int)
+    test["SL"] = test["SL"].astype(int)
+    return train, test

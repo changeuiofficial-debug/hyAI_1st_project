@@ -1,0 +1,132 @@
+{
+  "python_note": "이 프로젝트 가상환경은 Python 3.13이다.",
+  "raw_rows": 5000,
+  "excluded_label": "EVAPORATOR_FLOW",
+  "excluded_rows": 1000,
+  "kept_rows": 4000,
+  "n_train": 3200,
+  "n_test": 800,
+  "missing_cells": 0,
+  "raw_counts": {
+    "NON_CONDENSABLES": 1000,
+    "REFRIGERANT_LEAK": 1000,
+    "CONDENSER_FLOW": 1000,
+    "EVAPORATOR_FLOW": 1000,
+    "NORMAL": 1000
+  },
+  "kept_counts": {
+    "NON_CONDENSABLES": 1000,
+    "REFRIGERANT_LEAK": 1000,
+    "CONDENSER_FLOW": 1000,
+    "NORMAL": 1000
+  },
+  "features": [
+    "TEI",
+    "TEO",
+    "TCI",
+    "TCO",
+    "TEA",
+    "TCA",
+    "PRC",
+    "PRE",
+    "TR_dis",
+    "T_suc",
+    "Tsh_dis",
+    "Tsh_suc",
+    "TWCD",
+    "TWED",
+    "TRE",
+    "TRC",
+    "TO_feed",
+    "Cond_Capacity",
+    "Evap_Capacity"
+  ],
+  "excluded_from_model": [
+    "kW",
+    "COP",
+    "Label",
+    "SL",
+    "EVAPORATOR_FLOW"
+  ],
+  "accuracy": 0.99375,
+  "macro_f1": 0.9937496484177235,
+  "severity_accuracy_on_faults": 0.9783333333333334,
+  "labels": [
+    "CONDENSER_FLOW",
+    "NON_CONDENSABLES",
+    "NORMAL",
+    "REFRIGERANT_LEAK"
+  ],
+  "confusion_matrix": [
+    [
+      196,
+      0,
+      4,
+      0
+    ],
+    [
+      0,
+      200,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      199,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      200
+    ]
+  ],
+  "per_class": {
+    "CONDENSER_FLOW": {
+      "precision": 0.9949238578680203,
+      "recall": 0.98,
+      "f1-score": 0.9874055415617129,
+      "support": 200.0
+    },
+    "NON_CONDENSABLES": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "NORMAL": {
+      "precision": 0.9802955665024631,
+      "recall": 0.995,
+      "f1-score": 0.9875930521091811,
+      "support": 200.0
+    },
+    "REFRIGERANT_LEAK": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "accuracy": 0.99375,
+    "macro avg": {
+      "precision": 0.9938048560926208,
+      "recall": 0.99375,
+      "f1-score": 0.9937496484177235,
+      "support": 800.0
+    },
+    "weighted avg": {
+      "precision": 0.9938048560926208,
+      "recall": 0.99375,
+      "f1-score": 0.9937496484177235,
+      "support": 800.0
+    }
+  },
+  "fault_names_ko": {
+    "NORMAL": "정상",
+    "CONDENSER_FLOW": "응축기 유량 감소",
+    "EVAPORATOR_FLOW": "증발기 유량 감소",
+    "NON_CONDENSABLES": "불응축 가스",
+    "REFRIGERANT_LEAK": "냉매 누설"
+  }
+}
