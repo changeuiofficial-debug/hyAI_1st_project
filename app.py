@@ -15,9 +15,9 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from src.config import FAULT_KO, MODEL_PATH, OUTPUT_DIR, TEST_CSV, TRAIN_CSV
-from src.data import keep_labels, load_raw
+from src.data import load_kept
 from src.diagram import interactive_board
-from src.model_rf import predict_frame
+from src.model_rf import diagnose, predict_frame
 
 
 @st.cache_data(show_spinner=False)
@@ -35,20 +35,45 @@ def test_model_output(model_mtime: float) -> pd.DataFrame:
             "정답 단계": [f"SL{value}" for value in test["SL"]],
             "모델 위치": [FAULT_KO[label] for label in predicted["label"]],
             "모델 단계": [f"SL{int(value)}" for value in predicted["sl"]],
-            "위치 확신도": [round(float(value), 3) for value in predicted["fault_confidence"]],
-            "단계 확신도": [round(float(value), 3) for value in predicted["sl_confidence"]],
+            "위치 1순위": [FAULT_KO[rank[0][0]] for rank in predicted["fault_ranking"]],
+            "위치 1순위 확률": [round(float(rank[0][1]), 3) for rank in predicted["fault_ranking"]],
+            "위치 2순위": [FAULT_KO[rank[1][0]] for rank in predicted["fault_ranking"]],
+            "위치 2순위 확률": [round(float(rank[1][1]), 3) for rank in predicted["fault_ranking"]],
+            "위치 1·2순위 차이": [round(float(value), 3) for value in predicted["fault_gap"]],
+            "단계 1순위": [
+                f"SL{int(rank[0][0])}" for rank in predicted["severity_ranking"]
+            ],
+            "단계 1순위 확률": [round(float(rank[0][1]), 3) for rank in predicted["severity_ranking"]],
+            "단계 2순위": [
+                f"SL{int(rank[1][0])}" if len(rank) > 1 else "-"
+                for rank in predicted["severity_ranking"]
+            ],
+            "단계 2순위 확률": [
+                round(float(rank[1][1]), 3) if len(rank) > 1 else None
+                for rank in predicted["severity_ranking"]
+            ],
         }
     )
     output["위치 결과"] = ["맞음" if left == right else "다름" for left, right in zip(output["정답 위치"], output["모델 위치"])]
     output["단계 결과"] = ["맞음" if left == right else "다름" for left, right in zip(output["정답 단계"], output["모델 단계"])]
     return output
 
+
+@st.cache_data(show_spinner=False)
+def test_diagnoses(model_mtime: float) -> list:
+    """시험 행마다 반환 함수가 돌려준 위치, 단계, 순위, 확률."""
+    del model_mtime
+    bundle = joblib.load(MODEL_PATH)
+    test = pd.read_csv(TEST_CSV)
+    return diagnose(bundle["fault_model"], bundle["severity_model"], test)
+
+
 # train.py가 만든 outputs 파일과 dataset/allocation.csv를 읽어서 화면에 보여 준다.
 st.set_page_config(page_title="증발기 제외 고장 위치 평가", layout="wide")
 
 metrics_path = OUTPUT_DIR / "metrics.json"
 if not metrics_path.exists():
-    st.error("결과가 없습니다. frostbyte_no_evap 폴더에서 uv run python -m src.train 을 먼저 실행하세요.")
+    st.error("결과 파일 outputs/metrics.json 이 없습니다. 저장소에 있는 결과 파일이 받아졌는지 확인하세요.")
     st.stop()
 
 metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
@@ -68,7 +93,7 @@ tab_machine, tab_predict, tab_data, tab_sensor, tab_score = st.tabs(
 @st.cache_data(show_spinner=False)
 def kept_records() -> pd.DataFrame:
     """증발기 유량 감소를 뺀 원본 기록을 읽어 온다."""
-    return keep_labels(load_raw())
+    return load_kept()
 
 
 # 그림의 자리를 누르면 그 위에 얹힌 센서 숫자가 정상값에서 고장값으로 움직인다.
@@ -79,9 +104,10 @@ with tab_machine:
 # dataset/test/test.csv 전체를 모델에 넣고, 행마다 모델이 출력한 위치와 단계를 보여 준다.
 with tab_predict:
     if not MODEL_PATH.exists():
-        st.error("모델 파일이 없습니다. uv run python -m src.train 을 먼저 실행하세요.")
+        st.error("모델 파일 outputs/model.joblib 이 없습니다. 저장소에 있는 모델 파일이 받아졌는지 확인하세요.")
     else:
         output = test_model_output(MODEL_PATH.stat().st_mtime)
+        diagnoses = test_diagnoses(MODEL_PATH.stat().st_mtime)
         location_hit = int((output["위치 결과"] == "맞음").sum())
         severity_hit = int((output["단계 결과"] == "맞음").sum())
         total = len(output)
@@ -97,6 +123,24 @@ with tab_predict:
         elif view == "단계 다름":
             shown = output.loc[output["단계 결과"] == "다름"]
         st.dataframe(shown, width="stretch", hide_index=True, height=520)
+        row_ids = shown["행 번호"].tolist()
+        if row_ids:
+            chosen_id = st.selectbox("행 번호로 위치·단계 순위 보기", row_ids)
+            chosen_index = int(output.index[output["행 번호"] == chosen_id][0])
+            chosen = diagnoses[chosen_index]
+            st.write(
+                f"고장 유형 **{chosen['고장 유형']}**, 고장 심각도 **{chosen['고장 심각도']}**. "
+                f"위치 1·2순위 차이 {chosen['위치 1·2순위 차이']:.3f}, "
+                f"단계 1·2순위 차이 {chosen['단계 1·2순위 차이']:.3f}."
+            )
+            left_rank, right_rank = st.columns(2)
+            with left_rank:
+                st.subheader("위치 순위")
+                st.dataframe(pd.DataFrame(chosen["위치 순위"]), width="stretch", hide_index=True)
+            with right_rank:
+                st.subheader("단계 순위")
+                st.dataframe(pd.DataFrame(chosen["단계 순위"]), width="stretch", hide_index=True)
+            st.caption("확률은 랜덤 포레스트 나무의 투표 비율입니다. 단계는 앞에서 고른 위치에 있는 단계만 남긴 뒤의 비율입니다.")
 
 # 데이터가 몇 행이고, 시험 200행이 강도별로 어떻게 나뉘었는지 보여 준다.
 with tab_data:
@@ -142,6 +186,18 @@ with tab_score:
     s2.metric("매크로 F1", f"{metrics['macro_f1']:.3f}")
     s3.metric("고장 행 강도 정확도", f"{metrics['severity_accuracy_on_faults']:.3f}")
     st.caption(f"학습 {metrics['n_train']}행, 시험 {metrics['n_test']}행. 점수는 시험 데이터만 사용했습니다.")
+    if "model_comparison" in metrics:
+        st.subheader("모델별 성능 비교")
+        comparison = pd.DataFrame(metrics["model_comparison"])
+        comparison["정확도"] = comparison["정확도"].map(lambda value: round(float(value), 3))
+        comparison["매크로 F1"] = comparison["매크로 F1"].map(lambda value: round(float(value), 3))
+        st.dataframe(comparison[["순위", "모델", "정확도", "매크로 F1"]], width="stretch", hide_index=True)
+        comparison_image = OUTPUT_DIR / "model_comparison.png"
+        if comparison_image.exists():
+            st.image(str(comparison_image))
+        if metrics.get("why_random_forest"):
+            st.write(metrics["why_random_forest"])
+        st.caption("같은 학습 CSV와 시험 CSV, 같은 센서 19개로 고장 위치만 채점했습니다. 로지스틱 회귀, kNN, SVM은 표준화를 넣었습니다.")
     left, right = st.columns(2)
     with left:
         st.image(str(OUTPUT_DIR / "confusion_matrix.png"))
@@ -160,3 +216,12 @@ with tab_score:
             )
         st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
     st.image(str(OUTPUT_DIR / "feature_importance.png"))
+    st.caption("네 위치를 한 모델이 나눌 때 전체적으로 많이 쓴 센서입니다.")
+    by_fault_image = OUTPUT_DIR / "feature_importance_by_fault.png"
+    if by_fault_image.exists():
+        st.image(str(by_fault_image))
+        st.caption("열마다 해당 고장 위치인지 판단할 때 센서를 얼마나 참고했는지입니다. 실제 진단은 네 위치를 한 번에 고르는 모델을 씁니다.")
+    severity_image = OUTPUT_DIR / "feature_importance_severity.png"
+    if severity_image.exists():
+        st.image(str(severity_image))
+        st.caption("고장 단계를 나눌 때 많이 쓴 센서입니다.")

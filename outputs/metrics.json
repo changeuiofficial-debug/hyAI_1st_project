@@ -8,17 +8,17 @@
   "n_test": 800,
   "missing_cells": 0,
   "raw_counts": {
+    "NORMAL": 1000,
+    "CONDENSER_FLOW": 1000,
     "NON_CONDENSABLES": 1000,
     "REFRIGERANT_LEAK": 1000,
-    "CONDENSER_FLOW": 1000,
-    "EVAPORATOR_FLOW": 1000,
-    "NORMAL": 1000
+    "EVAPORATOR_FLOW": 1000
   },
   "kept_counts": {
-    "NON_CONDENSABLES": 1000,
-    "REFRIGERANT_LEAK": 1000,
+    "NORMAL": 1000,
     "CONDENSER_FLOW": 1000,
-    "NORMAL": 1000
+    "NON_CONDENSABLES": 1000,
+    "REFRIGERANT_LEAK": 1000
   },
   "features": [
     "TEI",
@@ -128,5 +128,38 @@
     "EVAPORATOR_FLOW": "증발기 유량 감소",
     "NON_CONDENSABLES": "불응축 가스",
     "REFRIGERANT_LEAK": "냉매 누설"
-  }
+  },
+  "model_comparison": [
+    {
+      "모델": "랜덤포레스트",
+      "정확도": 0.99375,
+      "매크로 F1": 0.9937496484177235,
+      "순위": 1
+    },
+    {
+      "모델": "로지스틱 회귀",
+      "정확도": 0.99125,
+      "매크로 F1": 0.9912486325988435,
+      "순위": 2
+    },
+    {
+      "모델": "kNN",
+      "정확도": 0.9875,
+      "매크로 F1": 0.9874996874921873,
+      "순위": 3
+    },
+    {
+      "모델": "결정트리",
+      "정확도": 0.9825,
+      "매크로 F1": 0.9824686185145022,
+      "순위": 4
+    },
+    {
+      "모델": "SVM",
+      "정확도": 0.9525,
+      "매크로 F1": 0.952194041867955,
+      "순위": 5
+    }
+  ],
+  "why_random_forest": "같은 시험 데이터에서 점수가 비슷하므로, 센서 중요도를 바로 볼 수 있는 랜덤포레스트를 선택했다."
 }

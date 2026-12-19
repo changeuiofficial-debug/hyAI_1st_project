@@ -36,3 +36,11 @@ def load_splits():
     train["SL"] = train["SL"].astype(int)
     test["SL"] = test["SL"].astype(int)
     return train, test
+
+
+def load_kept():
+    """원본이 있으면 증발기를 뺀 기록을, 없으면 나눠 둔 학습·시험 CSV를 합쳐 읽는다."""
+    if DATA_PATH.exists():
+        return keep_labels(load_raw())
+    train, test = load_splits()
+    return pd.concat([train, test], ignore_index=True)

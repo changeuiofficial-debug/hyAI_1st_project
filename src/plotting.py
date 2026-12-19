@@ -62,8 +62,8 @@ def save_confusion(matrix, labels, path):
     plt.close(fig)
 
 
-def save_importance(model, path):
-    """고장 위치를 나눌 때 어떤 센서가 많이 쓰였는지 그린다."""
+def save_importance(model, path, title="고장 위치 모델의 센서 중요도"):
+    """위치를 나눌 때, 또는 단계를 나눌 때 어떤 센서가 많이 쓰였는지 그린다."""
     _font()
     from src.config import FEATURE_COLUMNS, FEATURE_KO
 
@@ -71,7 +71,58 @@ def save_importance(model, path):
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.barh([FEATURE_KO[name] for name, _ in pairs], [value for _, value in pairs], color="#3d6f99")
     ax.set_xlabel("중요도")
-    ax.set_title("고장 위치 모델의 센서 중요도")
+    ax.set_title(title)
+    fig.tight_layout()
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
+def save_model_comparison(table, path):
+    """모델별 시험 매크로 F1을 막대로 비교한다. 랜덤 포레스트 막대만 다른 색이다."""
+    _font()
+    names = table["모델"].tolist()
+    scores = table["매크로 F1"].tolist()
+    colors = ["#c45c26" if name == "랜덤포레스트" else "#3d6f99" for name in names]
+    fig, ax = plt.subplots(figsize=(8.6, 4.8))
+    bars = ax.bar(names, scores, color=colors)
+    ax.set_ylim(0, 1.08)
+    ax.set_ylabel("시험 매크로 F1")
+    ax.set_title("왜 랜덤포레스트인가")
+    for bar, score in zip(bars, scores):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            score + 0.02,
+            f"{score:.3f}",
+            ha="center",
+            va="bottom",
+        )
+    fig.tight_layout()
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+
+
+def save_importance_by_fault(table, path):
+    """고장 위치마다 센서 중요도가 어떻게 다른지 한 그림으로 그린다."""
+    _font()
+    from src.config import FAULT_KO, FAULT_ORDER, FEATURE_KO
+
+    order = table.max(axis=1).sort_values(ascending=False).index
+    values = table.loc[order, FAULT_ORDER].to_numpy(dtype=float)
+    names = [FEATURE_KO[column] for column in order]
+    fault_names = [FAULT_KO[label] for label in FAULT_ORDER]
+    fig, ax = plt.subplots(figsize=(9.2, 9.0))
+    image = ax.imshow(values, cmap="Blues", vmin=0, vmax=max(float(values.max()), 0.01), aspect="auto")
+    ax.set_xticks(range(len(fault_names)), fault_names)
+    ax.set_yticks(range(len(names)), names)
+    ax.set_title("고장 위치별 센서 중요도")
+    largest = max(float(values.max()), 0.01)
+    for row in range(values.shape[0]):
+        for col in range(values.shape[1]):
+            value = values[row, col]
+            color = "white" if value > largest * 0.55 else "black"
+            ax.text(col, row, f"{value:.2f}", ha="center", va="center", color=color, fontsize=8)
+    colorbar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.04)
+    colorbar.set_label("해당 고장 위치 판단 시 참고 정도", labelpad=10)
     fig.tight_layout()
     fig.savefig(path, dpi=140)
     plt.close(fig)

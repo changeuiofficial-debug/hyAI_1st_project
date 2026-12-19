@@ -2,6 +2,7 @@
 
 학습용 CSV로 고장 위치와 고장 단계를 맞히는 모델을 만들고,
 시험용 CSV로 얼마나 맞았는지 채점합니다.
+같은 데이터로 다른 모델도 채점해 비교표와 슬라이드를 만듭니다.
 채점 결과와 그림은 outputs 폴더에 저장됩니다.
 이 파일을 실행할 때만 학습이 일어나고, 화면을 켜 둔다고 계속 학습하지는 않습니다.
 프로젝트 폴더에서 uv run python -m src.train 으로 실행합니다.
@@ -12,11 +13,20 @@ import json
 import joblib
 import pandas as pd
 
-from src.config import EXCLUDED_LABEL, FAULT_KO, FEATURE_COLUMNS, MODEL_PATH, OUTPUT_DIR
-from src.data import keep_labels, load_raw, load_splits
+from src.compare_models import compare_location_models, comparison_conclusion
+from src.config import DATA_PATH, EXCLUDED_LABEL, FAULT_KO, FEATURE_COLUMNS, MODEL_PATH, OUTPUT_DIR
+from src.data import load_kept, load_raw, load_splits
+from src.importance import fault_importance_table
 from src.model_rf import evaluate, train_models
-from src.plotting import save_class_counts, save_confusion, save_importance
+from src.plotting import (
+    save_class_counts,
+    save_confusion,
+    save_importance,
+    save_importance_by_fault,
+    save_model_comparison,
+)
 from src.signatures import save_signatures
+from src.slide import save_why_forest_slide
 
 
 def _ready(value):
@@ -33,18 +43,47 @@ def _ready(value):
 def main():
     """저장해 둔 학습 CSV로 모델을 만들고, 시험 CSV 점수와 그림을 outputs에 쓴다."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    raw = load_raw()
-    kept = keep_labels(raw)
     train, test = load_splits()
+    kept = load_kept()
+    if DATA_PATH.exists():
+        raw = load_raw()
+        raw_counts = raw["Label"].value_counts().to_dict()
+        raw_rows = int(len(raw))
+        excluded_rows = int((raw["Label"] == EXCLUDED_LABEL).sum())
+    else:
+        kept_counts_now = kept["Label"].value_counts().to_dict()
+        excluded_rows = 1000
+        raw_counts = {**kept_counts_now, EXCLUDED_LABEL: excluded_rows}
+        raw_rows = int(len(kept) + excluded_rows)
     fault_model, severity_model = train_models(train)
     metrics = evaluate(fault_model, severity_model, test)
+    comparison = compare_location_models(train, test)
+    conclusion = comparison_conclusion(comparison)
+    by_fault = fault_importance_table(train)
 
-    raw_counts = raw["Label"].value_counts().to_dict()
     kept_counts = kept["Label"].value_counts().to_dict()
     save_class_counts(raw_counts, kept_counts, OUTPUT_DIR / "class_counts.png")
     save_confusion(metrics["confusion_matrix"], metrics["labels"], OUTPUT_DIR / "confusion_matrix.png")
     save_importance(fault_model, OUTPUT_DIR / "feature_importance.png")
+    save_importance(
+        severity_model,
+        OUTPUT_DIR / "feature_importance_severity.png",
+        title="고장 단계 모델의 센서 중요도",
+    )
+    save_importance_by_fault(by_fault, OUTPUT_DIR / "feature_importance_by_fault.png")
+    save_model_comparison(comparison, OUTPUT_DIR / "model_comparison.png")
+    save_why_forest_slide(
+        OUTPUT_DIR / "model_comparison.png",
+        conclusion,
+        OUTPUT_DIR / "why_random_forest.pptx",
+        location_importance_path=OUTPUT_DIR / "feature_importance.png",
+        by_fault_importance_path=OUTPUT_DIR / "feature_importance_by_fault.png",
+        severity_importance_path=OUTPUT_DIR / "feature_importance_severity.png",
+    )
     save_signatures(kept)
+
+    comparison.to_csv(OUTPUT_DIR / "model_comparison.csv", index=False, encoding="utf-8-sig")
+    by_fault.to_csv(OUTPUT_DIR / "feature_importance_by_fault.csv", encoding="utf-8-sig")
 
     split_rows = []
     for label in kept["Label"].drop_duplicates():
@@ -77,9 +116,9 @@ def main():
 
     report = {
         "python_note": "이 프로젝트 가상환경은 Python 3.13이다.",
-        "raw_rows": int(len(raw)),
+        "raw_rows": raw_rows,
         "excluded_label": EXCLUDED_LABEL,
-        "excluded_rows": int((raw["Label"] == EXCLUDED_LABEL).sum()),
+        "excluded_rows": excluded_rows,
         "kept_rows": int(len(kept)),
         "n_train": int(len(train)),
         "n_test": int(len(test)),
@@ -95,6 +134,8 @@ def main():
         "confusion_matrix": metrics["confusion_matrix"],
         "per_class": metrics["per_class"],
         "fault_names_ko": FAULT_KO,
+        "model_comparison": comparison.to_dict(orient="records"),
+        "why_random_forest": conclusion,
     }
     (OUTPUT_DIR / "metrics.json").write_text(
         json.dumps(_ready(report), ensure_ascii=False, indent=2),
@@ -103,6 +144,8 @@ def main():
     print(f"kept {len(kept)} train {len(train)} test {len(test)}")
     print(f"accuracy {metrics['accuracy']:.4f} macro_f1 {metrics['macro_f1']:.4f}")
     print(f"severity_acc {metrics['severity_accuracy_on_faults']:.4f}")
+    print(comparison.to_string(index=False))
+    print(conclusion)
 
 
 if __name__ == "__main__":
