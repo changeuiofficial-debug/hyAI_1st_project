@@ -10,6 +10,7 @@
 import json
 
 import joblib
+import numpy as np
 import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
@@ -86,8 +87,8 @@ st.write(
     "증발기 온도 센서는 다른 고장을 구분하는 측정값이라 입력에 남겨 두었습니다."
 )
 
-tab_machine, tab_predict, tab_data, tab_sensor, tab_score = st.tabs(
-    ["설비 그림", "예측 확인", "데이터 구성", "센서 변화", "모델 성능"]
+tab_machine, tab_predict, tab_data, tab_sensor, tab_score, tab_tune = st.tabs(
+    ["설비 그림", "예측 확인", "데이터 구성", "센서 변화", "모델 성능", "하이퍼파라미터 비교"]
 )
 
 @st.cache_data(show_spinner=False)
@@ -225,3 +226,202 @@ with tab_score:
     if severity_image.exists():
         st.image(str(severity_image))
         st.caption("고장 단계를 나눌 때 많이 쓴 센서입니다.")
+
+# src.evaluate_rf 가 만든 고장 유형별·심각도별 점수, 교차검증 결과, 혼동행렬을 보여 준다.
+rf_eval_dir = OUTPUT_DIR / "rf_eval"
+
+
+def _eval_table(name: str):
+    """rf_eval 폴더의 표를 읽는다. 없으면 None."""
+    path = rf_eval_dir / name
+    if not path.exists():
+        return None
+    return pd.read_csv(path).drop(columns="label", errors="ignore").round(4)
+
+
+def _eval_image(name: str, caption: str = ""):
+    path = rf_eval_dir / name
+    if path.exists():
+        st.image(str(path))
+        if caption:
+            st.caption(caption)
+
+
+with tab_score:
+    st.subheader("랜덤 포레스트 상세 평가 (고장 유형 + 심각도)")
+    if not (rf_eval_dir / "cv_summary.csv").exists():
+        st.info("상세 평가 결과가 없습니다. 프로젝트 폴더에서 uv run python -m src.evaluate_rf 를 실행하세요.")
+    else:
+        st.caption(
+            "심각도 정확도는 유형을 맞힌 행 중 심각도까지 맞힌 비율, "
+            "유형+심각도 정확도는 그 유형의 모든 행 중 둘 다 맞힌 비율입니다."
+        )
+        test_tab, cv_tab = st.tabs(["시험 CSV", "교차검증 (학습 CSV만 사용)"])
+        with test_tab:
+            for title, name in [("고장 유형별 점수", "test_per_class.csv"), ("유형+심각도별 점수", "test_per_severity.csv")]:
+                table = _eval_table(name)
+                if table is not None:
+                    st.markdown(f"**{title}**")
+                    st.dataframe(table, width="stretch", hide_index=True)
+        with cv_tab:
+            for title, name in [
+                ("고장 유형별 점수 (평균, 표준편차)", "cv_summary.csv"),
+                ("유형+심각도별 점수 (평균, 표준편차)", "cv_severity_summary.csv"),
+                ("전체 점수 (평균, 표준편차)", "cv_overall.csv"),
+            ]:
+                table = _eval_table(name)
+                if table is not None:
+                    st.markdown(f"**{title}**")
+                    st.dataframe(table, width="stretch", hide_index=True)
+            _eval_image("cv_confusion_matrix.png")
+            _eval_image("cv_severity_confusion_matrix.png")
+            for title, name in [("겹별 점수 (고장 유형)", "cv_folds.csv"), ("겹별 점수 (유형+심각도)", "cv_severity_folds.csv")]:
+                table = _eval_table(name)
+                if table is not None:
+                    with st.expander(title):
+                        st.dataframe(table, width="stretch", hide_index=True)
+            st.caption("겹마다 유형 모델과 심각도 모델을 새로 학습했고, 시험 CSV는 쓰지 않았습니다.")
+
+# 하이퍼파라미터를 바꿔 유형·심각도 모델을 새로 학습하고, 교차검증·시험 점수를 그래프로 비교한다.
+with tab_tune:
+    import matplotlib.pyplot as plt
+
+    from src.data import load_splits
+    from src.evaluate_rf import _font as korean_font
+    from src.tuning import (
+        BASE_PARAMS,
+        PARAM_CHOICES,
+        PRESETS,
+        SCORE_NAMES,
+        run_presets,
+        run_sweep,
+        value_text,
+    )
+
+    st.write(
+        "하이퍼파라미터를 바꿔 유형 모델과 심각도 모델을 새로 학습하고 점수를 비교합니다. "
+        "설정은 학습 CSV 교차검증 점수로 고르고, 시험 CSV 점수는 참고로만 봅니다. 저장된 모델은 바뀌지 않습니다."
+    )
+    st.caption("현재 모델 설정: " + ", ".join(f"{key}={value_text(value)}" for key, value in BASE_PARAMS.items()))
+
+    mode = st.radio(
+        "비교 방식",
+        ["버전 비교 (n_estimators · min_samples_leaf)", "하이퍼파라미터 하나씩 바꾸기"],
+        horizontal=True,
+    )
+    left, right = st.columns([1, 2])
+    with left:
+        if mode.startswith("버전"):
+            st.markdown("**비교할 버전** (표에서 값을 바로 고치거나 줄을 추가·삭제할 수 있습니다)")
+            presets = st.data_editor(
+                pd.DataFrame(PRESETS),
+                num_rows="dynamic",
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "버전": st.column_config.TextColumn("버전", required=True),
+                    "n_estimators": st.column_config.NumberColumn("n_estimators", min_value=10, max_value=2000, step=10, required=True),
+                    "min_samples_leaf": st.column_config.NumberColumn("min_samples_leaf", min_value=1, max_value=100, step=1, required=True),
+                },
+                key="tune_presets",
+            )
+            ready = len(presets.dropna()) > 0
+        else:
+            param = st.selectbox("바꿀 하이퍼파라미터", list(PARAM_CHOICES), format_func=lambda key: PARAM_CHOICES[key]["name"])
+            options = PARAM_CHOICES[param]["values"]
+            chosen = st.multiselect("비교할 값", options, default=options, format_func=value_text)
+            st.markdown("**나머지 하이퍼파라미터 (고정값)**")
+            fixed = {}
+            if param != "n_estimators":
+                fixed["n_estimators"] = st.number_input("n_estimators", 10, 2000, BASE_PARAMS["n_estimators"], step=50)
+            if param != "min_samples_leaf":
+                fixed["min_samples_leaf"] = st.number_input("min_samples_leaf", 1, 50, BASE_PARAMS["min_samples_leaf"])
+            if param != "max_depth":
+                depth = st.number_input("max_depth (0 = 제한 없음)", 0, 100, 0)
+                fixed["max_depth"] = None if depth == 0 else int(depth)
+            if param != "max_features":
+                fixed["max_features"] = st.selectbox("max_features", ["sqrt", "log2", 0.5, 1.0], index=0)
+            ready = bool(chosen)
+        folds = st.slider("교차검증 겹 수", min_value=2, max_value=10, value=3)
+        metric = st.selectbox("그래프에 그릴 점수", SCORE_NAMES, index=2)
+        run = st.button("비교 실행", type="primary", disabled=not ready)
+
+    if run:
+        train_rows, test_rows = load_splits()
+        bar = st.progress(0.0, text="학습 준비 중")
+        report = lambda ratio, text: bar.progress(min(ratio, 1.0), text=text)
+        if mode.startswith("버전"):
+            result = run_presets(train_rows, test_rows, presets.dropna().to_dict("records"), n_folds=folds, progress=report)
+            xlabel = "버전"
+        else:
+            order = [value for value in options if value in chosen]
+            result = run_sweep(train_rows, test_rows, param, order, fixed=fixed, n_folds=folds, progress=report)
+            result = result.rename(columns={"값": "이름"})
+            xlabel = PARAM_CHOICES[param]["name"]
+        bar.empty()
+        st.session_state["tune_result"] = {"table": result, "folds": folds, "xlabel": xlabel, "bars": mode.startswith("버전")}
+
+    saved = st.session_state.get("tune_result")
+    with right:
+        if not saved:
+            st.info("왼쪽에서 비교할 설정을 정한 뒤 비교 실행을 누르세요. 설정 하나당 수 초에서 수십 초가 걸립니다.")
+        else:
+            table = saved["table"]
+            korean_font()
+            fig, ax = plt.subplots(figsize=(8, 4.8))
+            x = np.arange(len(table))
+            tick_names = [f"{name}\n(현재)" if mark else name for name, mark in zip(table["이름"], table["현재 설정"])]
+            if saved["bars"]:
+                tick_names = [f"{tick}\n{setting.replace(', ', chr(10))}" for tick, setting in zip(tick_names, table["설정"])]
+                ax.bar(
+                    x - 0.18,
+                    table[f"CV {metric} 평균"],
+                    width=0.36,
+                    yerr=table[f"CV {metric} 표준편차"],
+                    capsize=4,
+                    color="#3d6f99",
+                    label=f"교차검증 {saved['folds']}겹 (평균 ± 표준편차)",
+                )
+                ax.bar(x + 0.18, table[f"시험 {metric}"], width=0.36, color="#e08a3c", label="시험 CSV (참고)")
+                low = min((table[f"CV {metric} 평균"] - table[f"CV {metric} 표준편차"]).min(), table[f"시험 {metric}"].min())
+                ax.set_ylim(max(0.0, low - 0.02), 1.0)
+            else:
+                ax.errorbar(
+                    x,
+                    table[f"CV {metric} 평균"],
+                    yerr=table[f"CV {metric} 표준편차"],
+                    marker="o",
+                    capsize=4,
+                    color="#3d6f99",
+                    label=f"교차검증 {saved['folds']}겹 (평균 ± 표준편차)",
+                )
+                ax.plot(x, table[f"시험 {metric}"], marker="s", linestyle="--", color="#e08a3c", label="시험 CSV (참고)")
+                for index, mark in enumerate(table["현재 설정"]):
+                    if mark:
+                        ax.axvline(index, color="#999999", linestyle=":", linewidth=1)
+            ax.set_xticks(x, tick_names, fontsize=8 if saved["bars"] else 10)
+            ax.set_xlabel(saved["xlabel"])
+            ax.set_ylabel(metric)
+            ax.set_title(f"{saved['xlabel']}별 {metric}")
+            ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.28 if saved["bars"] else -0.2), ncol=2)
+            ax.grid(axis="y", alpha=0.3)
+            fig.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+
+            best = table[f"CV {metric} 평균"].idxmax()
+            st.write(
+                f"교차검증 {metric}이 가장 높은 설정은 **{table.loc[best, '이름']}** "
+                f"({table.loc[best, f'CV {metric} 평균']:.4f})입니다. "
+                "설정 사이 차이가 표준편차보다 작으면 실제 차이로 보기 어렵습니다."
+            )
+            columns = ["이름", "설정", "현재 설정"]
+            columns += [f"CV {name} 평균" for name in SCORE_NAMES] + [f"CV {name} 표준편차" for name in SCORE_NAMES]
+            columns += [f"시험 {name}" for name in SCORE_NAMES] + ["걸린 시간(초)"]
+            st.dataframe(table[columns].round(4), width="stretch", hide_index=True)
+            st.download_button(
+                "결과 CSV 받기",
+                table.to_csv(index=False).encode("utf-8-sig"),
+                file_name="tuning_result.csv",
+                mime="text/csv",
+            )

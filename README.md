@@ -27,6 +27,32 @@ uv run python -m src.train
 
 데이터는 `dataset/raw/FrostByte_2019.csv`를 읽습니다.
 
+## 랜덤 포레스트 상세 평가 (고장 유형별·심각도별 점수, 교차검증)
+
+```powershell
+uv run python -m src.evaluate_rf
+```
+
+실제 진단 흐름(고장 유형을 먼저 고르고, 그 유형에 있는 심각도만 남겨 심각도를 고름)대로 채점합니다. 저장된 `outputs/model.joblib`으로 시험 CSV를 평가하고, 학습 CSV로 층화 5겹 교차검증을 합니다. 교차검증은 겹마다 유형 모델과 심각도 모델을 새로 학습하고, 시험 CSV는 쓰지 않습니다. 겹 수는 `--folds 10`처럼 바꿀 수 있습니다. 결과는 터미널에 표로 나오고, `outputs/rf_eval` 폴더와 화면의 **모델 성능** 탭 아래쪽에도 나옵니다.
+
+- 심각도 정확도: 유형을 맞힌 행 가운데 심각도까지 맞힌 비율
+- 유형+심각도 정확도: 그 유형의 모든 행 가운데 유형과 심각도를 모두 맞힌 비율
+
+시험 CSV 결과
+
+- `test_per_class.csv`: 고장 유형별 정밀도, 재현율, F1, 심각도 정확도, 유형+심각도 정확도
+- `test_per_severity.csv`: 유형+심각도(예: 냉매 누설 SL2)별 정밀도, 재현율, F1
+- `test_overall.csv`: 전체 유형 정확도, 유형+심각도 정확도
+- 시험 데이터 혼동행렬은 기존 `confusion_matrix.png`를 봅니다.
+
+교차검증 결과
+
+- `cv_summary.csv`: 고장 유형별 점수의 겹 평균과 표준편차
+- `cv_severity_summary.csv`: 유형+심각도별 점수의 겹 평균과 표준편차
+- `cv_overall.csv`: 전체 지표의 겹 평균과 표준편차
+- `cv_folds.csv`, `cv_severity_folds.csv`: 겹별 점수
+- `cv_confusion_matrix.png`, `cv_severity_confusion_matrix.png`: 겹을 합친 혼동행렬
+
 ## 시각화해서 보기
 
 저장된 모델과 `outputs` 결과가 있으면, 프로젝트 폴더에서 아래 명령을 실행합니다.

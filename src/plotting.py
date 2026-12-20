@@ -12,7 +12,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from src.config import FAULT_KO
+from src.config import EXCLUDED_LABEL, FAULT_KO, FAULT_ORDER
 
 
 def _font():
@@ -21,20 +21,44 @@ def _font():
     plt.rcParams["axes.unicode_minus"] = False
 
 
-def save_class_counts(raw_counts: dict, kept_counts: dict, path):
-    """원본 행 수와, 증발기를 뺀 뒤 남은 행 수를 클래스별로 그린다."""
+def save_class_counts(raw_counts: dict, train_counts: dict, test_counts: dict, path):
+    """학습·시험에 실제로 들어간 행 수를 클래스별로 그린다.
+
+    학습·시험에서 뺀 증발기 유량 감소는 막대 없이 그래프 아래에 작은 글씨로 원본 행 수만 적는다.
+    """
     _font()
-    labels = list(raw_counts)
+    labels = [label for label in FAULT_ORDER if train_counts.get(label, 0) or test_counts.get(label, 0)]
     names = [FAULT_KO[label] for label in labels]
     x = np.arange(len(labels))
-    fig, ax = plt.subplots(figsize=(8.4, 4.6))
-    ax.bar(x - 0.18, [raw_counts[label] for label in labels], width=0.36, label="원본")
-    ax.bar(x + 0.18, [kept_counts.get(label, 0) for label in labels], width=0.36, label="학습에 사용")
+    width = 0.36
+    series = [
+        ("학습", [int(train_counts.get(label, 0)) for label in labels], "#3d6f99"),
+        ("시험", [int(test_counts.get(label, 0)) for label in labels], "#e08a3c"),
+    ]
+    fig, ax = plt.subplots(figsize=(8.4, 4.8))
+    for offset, (name, values, color) in zip((-width / 2, width / 2), series):
+        bars = ax.bar(x + offset, values, width=width, label=name, color=color)
+        ax.bar_label(bars, padding=2, fontsize=9)
+    largest = max(max(values) for _, values, _ in series)
     ax.set_xticks(x, names, rotation=15, ha="right")
     ax.set_ylabel("행 수")
-    ax.set_title("고장 클래스별 행 수")
-    ax.legend(frameon=False)
+    ax.set_ylim(0, largest * 1.15)
+    ax.set_title("고장 클래스별 학습·시험 행 수")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     fig.tight_layout()
+    excluded = int(raw_counts.get(EXCLUDED_LABEL, 0))
+    if excluded:
+        # 그래프 아래 왼쪽에 작은 글씨로 제외한 클래스를 적는다.
+        fig.subplots_adjust(bottom=fig.subplotpars.bottom + 0.05)
+        fig.text(
+            0.01,
+            0.015,
+            f"※ {FAULT_KO[EXCLUDED_LABEL]} {excluded:,}행은 학습·시험에서 제외했습니다.",
+            fontsize=8,
+            color="#666666",
+            ha="left",
+            va="bottom",
+        )
     fig.savefig(path, dpi=140)
     plt.close(fig)
 
@@ -126,3 +150,25 @@ def save_importance_by_fault(table, path):
     fig.tight_layout()
     fig.savefig(path, dpi=140)
     plt.close(fig)
+
+
+def main():
+    """원본 CSV 없이 class_counts.png 만 다시 그린다. 원본 행 수는 metrics.json, 학습·시험 행 수는 나눠 둔 CSV에서 읽는다."""
+    import json
+
+    from src.config import OUTPUT_DIR
+    from src.data import load_splits
+
+    metrics = json.loads((OUTPUT_DIR / "metrics.json").read_text(encoding="utf-8"))
+    train, test = load_splits()
+    save_class_counts(
+        metrics["raw_counts"],
+        train["Label"].value_counts().to_dict(),
+        test["Label"].value_counts().to_dict(),
+        OUTPUT_DIR / "class_counts.png",
+    )
+    print(f"저장: {OUTPUT_DIR / 'class_counts.png'}")
+
+
+if __name__ == "__main__":
+    main()

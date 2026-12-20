@@ -62,7 +62,12 @@ def main():
     by_fault = fault_importance_table(train)
 
     kept_counts = kept["Label"].value_counts().to_dict()
-    save_class_counts(raw_counts, kept_counts, OUTPUT_DIR / "class_counts.png")
+    save_class_counts(
+        raw_counts,
+        train["Label"].value_counts().to_dict(),
+        test["Label"].value_counts().to_dict(),
+        OUTPUT_DIR / "class_counts.png",
+    )
     save_confusion(metrics["confusion_matrix"], metrics["labels"], OUTPUT_DIR / "confusion_matrix.png")
     save_importance(fault_model, OUTPUT_DIR / "feature_importance.png")
     save_importance(
