@@ -16,6 +16,8 @@ uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766
 
 `src.diagnose`는 저장된 `outputs/model.joblib`을 불러 `dataset/test/test.csv`의 센서 값만 넣고, 행마다 정상인지, 어디 고장인지, 고장 단계가 무엇인지 터미널에 출력합니다. 결과는 `outputs/diagnose_results.csv`에도 저장합니다. 에디터에서 `src/diagnose.py`를 직접 실행해도 되고, 다른 CSV를 쓰려면 `uv run python -m src.diagnose 파일경로`를 실행합니다.
 
+추가 전기요금은 `uv run python -m src.cost`로 계산합니다. 이 명령은 `outputs/diagnose_results.csv`의 고장 유형과 고장 심각도를 읽고, 2026년 전체 날짜에서 구한 한 달 추가 요금의 최소~최대를 출력합니다. 결과는 `outputs/cost_results.csv`에 저장합니다. 계산식은 `칠러_추가요금_계산기.ipynb`와 같습니다. 날짜를 지정해 시간당, 하루, 한 달 요금을 보려면 `uv run python -m src.cost --date 2026-07-15`를 실행합니다.
+
 학습을 다시 할 때만 아래를 실행합니다.
 
 ```powershell
