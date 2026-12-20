@@ -1,7 +1,8 @@
 """발표용 슬라이드를 만드는 파일입니다.
 
 1장은 왜 랜덤포레스트인가, 이어서 위치 중요도, 위치별 중요도, 단계 중요도를 넣습니다.
-마지막에는 코드 실행과 로컬 서버 화면에서 결과를 확인하는 방법을 넣습니다.
+코드 실행과 로컬 서버 화면에서 결과를 확인하는 방법을 넣고,
+마지막에는 정상 행에서 관측된 센서별 정상 범위 표를 넣습니다.
 그림은 학습이 끝난 뒤 outputs에 저장한 파일을 씁니다.
 """
 
@@ -93,6 +94,87 @@ def _add_text_slide(presentation, title, lines):
         _set_run_font(run, size, bold=bold, color=color)
 
 
+def _normal_range_rows():
+    """정상으로 기록된 행에서 센서별 최솟값, 최댓값, 중앙값, 5~95% 구간을 구한다."""
+    import pandas as pd
+
+    from src.config import FEATURE_COLUMNS, FEATURE_KO, TEST_CSV, TRAIN_CSV
+
+    frame = pd.concat([pd.read_csv(TRAIN_CSV), pd.read_csv(TEST_CSV)], ignore_index=True)
+    normal = frame[frame["Label"] == "NORMAL"]
+    names = dict(FEATURE_KO)
+    names["kW"] = "전력 (kW)"
+    names["COP"] = "성능계수 COP"
+    rows = []
+    for column in FEATURE_COLUMNS + ["kW", "COP"]:
+        values = normal[column]
+        rows.append(
+            [
+                column,
+                names[column],
+                f"{values.min():.3f}",
+                f"{values.max():.3f}",
+                f"{values.median():.3f}",
+                f"{values.quantile(0.05):.3f} ~ {values.quantile(0.95):.3f}",
+            ]
+        )
+    return len(normal), rows
+
+
+def _add_normal_range_slide(presentation):
+    """정상 범위 표를 슬라이드에 넣는다."""
+    count, rows = _normal_range_rows()
+    slide = presentation.slides.add_slide(presentation.slide_layouts[6])
+    _add_title(slide, "센서별 정상 범위")
+
+    headers = ["열", "센서", "정상 최솟값", "정상 최댓값", "정상 중앙값", "정상 5~95%"]
+    table_shape = slide.shapes.add_table(
+        len(rows) + 1,
+        len(headers),
+        Inches(0.7),
+        Inches(0.95),
+        Inches(11.9),
+        Inches(5.55),
+    )
+    table = table_shape.table
+    widths = [1.7, 3.3, 1.55, 1.55, 1.55, 2.25]
+    for index, width in enumerate(widths):
+        table.columns[index].width = Inches(width)
+
+    for col, text in enumerate(headers):
+        cell = table.cell(0, col)
+        cell.text = text
+    for row_index, row in enumerate(rows, start=1):
+        for col, text in enumerate(row):
+            table.cell(row_index, col).text = text
+
+    for row_index in range(len(rows) + 1):
+        table.rows[row_index].height = Inches(0.24)
+        for col in range(len(headers)):
+            cell = table.cell(row_index, col)
+            cell.margin_top = Inches(0.01)
+            cell.margin_bottom = Inches(0.01)
+            if row_index == 0:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = RGBColor(40, 70, 100)
+            for paragraph in cell.text_frame.paragraphs:
+                if col >= 2:
+                    paragraph.alignment = PP_ALIGN.RIGHT
+                for run in paragraph.runs:
+                    _set_run_font(
+                        run,
+                        11,
+                        bold=row_index == 0,
+                        color=(255, 255, 255) if row_index == 0 else (34, 34, 34),
+                    )
+
+    caption = (
+        f"학습·시험 데이터에서 정상(NORMAL)으로 기록된 {count:,}행의 관측 범위입니다. "
+        "센서 하나의 범위를 벗어나면 경고 후보로 볼 수 있지만, 고장 행도 이 범위 안에 들어오는 경우가 많습니다."
+    )
+    _add_caption(slide, caption)
+
+
 def save_why_forest_slide(
     chart_path,
     conclusion: str,
@@ -180,4 +262,5 @@ def save_why_forest_slide(
             ("화면을 켜지 않고 그림만 보려면 프로젝트 폴더의 outputs 폴더를 엽니다.", 15, False, body),
         ],
     )
+    _add_normal_range_slide(presentation)
     presentation.save(path)

@@ -311,6 +311,20 @@
           <div id="badges-layer" class="absolute inset-0 pointer-events-none"></div>
 
         </div>
+
+        <!-- 선택한 고장과 SL의 한 달 추가 전기요금 -->
+        <section id="monthly-cost-panel" class="mt-4 bg-white rounded-2xl border border-slate-200/90 shadow-md px-5 py-4">
+          <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">한 달 추가 전기요금</p>
+              <p id="monthly-cost-state" class="mt-1 text-sm font-semibold text-slate-700">불응축 가스 · SL1</p>
+            </div>
+            <p id="monthly-cost-range" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-700 whitespace-nowrap">57,045 ~ 158,168원</p>
+          </div>
+          <p id="monthly-cost-note" class="mt-3 text-xs text-slate-500 leading-relaxed">
+            이 고장이 한 달 동안 이어질 때 추가로 드는 전기요금의 최소~최대입니다. 칠러 부하, 계절별 단가, 요일, 그달의 일수에 따라 달라지는 금액을 범위에 포함했습니다.
+          </p>
+        </section>
       </section>
 
       <!-- Right: Clean Control & Explanation Panel (~38%) -->
@@ -508,6 +522,26 @@
       { key: "Cond_Capacity", desc: "응축 열량",                unit: "kW" },
       { key: "Evap_Capacity", desc: "증발(냉동) 능력",          unit: "kW" }
     ];
+
+    // src/cost.py의 계산으로, 2026년 날짜 전체에서 구한 한 달 추가요금의 최소~최대(원)
+    // src/cost.py는 칠러_추가요금_계산기.ipynb와 같은 추가 전력량, 요금표, 시간대를 사용합니다.
+    const MONTHLY_EXTRA_COST = {
+      "NORMAL_SL0": [0, 0],
+      "CONDENSER_FLOW_SL1": [0, 0],
+      "CONDENSER_FLOW_SL2": [0, 0],
+      "CONDENSER_FLOW_SL3": [32484, 132813],
+      "CONDENSER_FLOW_SL4": [25353, 146094],
+      "EVAPORATOR_FLOW_SL1": [0, 0],
+      "EVAPORATOR_FLOW_SL2": [0, 0],
+      "EVAPORATOR_FLOW_SL3": [12677, 91761],
+      "EVAPORATOR_FLOW_SL4": [32484, 155753],
+      "NON_CONDENSABLES_SL1": [57045, 158168],
+      "NON_CONDENSABLES_SL2": [167173, 393608],
+      "NON_CONDENSABLES_SL3": [176680, 473296],
+      "NON_CONDENSABLES_SL4": [250363, 659234],
+      "REFRIGERANT_LEAK_SL1": [87152, 414134],
+      "REFRIGERANT_LEAK_SL2": [433382, 1371593]
+    };
 
     // Current Application State
     let state = {
@@ -711,6 +745,43 @@
       });
     }
 
+    function formatWon(value) {
+      return value.toLocaleString("ko-KR");
+    }
+
+    function renderMonthlyCost() {
+      const key = getRecordKey(state.fault, state.sl);
+      const range = MONTHLY_EXTRA_COST[key];
+      const meta = FAULT_META[state.fault];
+      const stateEl = document.getElementById("monthly-cost-state");
+      const rangeEl = document.getElementById("monthly-cost-range");
+      const noteEl = document.getElementById("monthly-cost-note");
+
+      stateEl.textContent = state.fault === "NORMAL" ? "정상" : `${meta.name} · SL${state.sl}`;
+
+      if (!range) {
+        rangeEl.textContent = "계산할 수 없음";
+        noteEl.textContent = "이 고장 단계의 추가 전력량 값이 없습니다.";
+        return;
+      }
+
+      rangeEl.textContent = `${formatWon(range[0])} ~ ${formatWon(range[1])}원`;
+      rangeEl.className = range[1] > 0
+        ? "text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-700 whitespace-nowrap"
+        : "text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-700 whitespace-nowrap";
+
+      const notes = [
+        "이 상태가 한 달 동안 이어질 때 추가로 드는 전기요금의 최소~최대입니다. 칠러 부하, 계절별 단가, 요일, 그달의 일수에 따라 달라지는 금액을 범위에 포함했습니다."
+      ];
+      if (state.fault !== "NORMAL" && range[0] === 0 && range[1] === 0) {
+        notes.push("이 단계는 정상 운전의 흔들림(약 2%)보다 차이가 작아 추가 전력량을 0으로 처리했습니다. 실제로 전력이 전혀 늘지 않는다는 뜻은 아닙니다.");
+      }
+      if (state.fault === "REFRIGERANT_LEAK" && state.sl === 2) {
+        notes.push("최댓값은 높은 부하의 측정이 없어 추가 비율로 추정한 값입니다.");
+      }
+      noteEl.textContent = notes.join(" ");
+    }
+
     // Main UI Update Orchestrator
     function updateUI() {
       const normalRecord = DATASET["NORMAL_SL0"];
@@ -752,6 +823,7 @@
       renderFloatingBadges(normalRecord.values, currentRecord.values);
       updateSVGHighlights();
       renderTable(normalRecord.values, currentRecord.values);
+      renderMonthlyCost();
     }
 
     // Initialize on load
