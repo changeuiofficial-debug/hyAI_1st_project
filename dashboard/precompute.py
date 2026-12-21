@@ -19,11 +19,10 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 # hyAI_1st_project 안의 dashboard/ 에 있으면 바로 위가 저장소, 따로 있으면 옆 폴더가 저장소
 REPO = HERE.parent if (HERE.parent / "src").is_dir() else HERE.parent / "hyAI_1st_project"
-CSV = next((d / "FrostByte_2019.csv" for d in (HERE.parent, REPO, REPO.parent) if (d / "FrostByte_2019.csv").exists()), REPO.parent / "FrostByte_2019.csv")
 sys.path.insert(0, str(REPO))
 
 from src import cost  # noqa: E402
-from src.config import FAULT_KO, FEATURE_COLUMNS, FEATURE_KO, MODEL_PATH  # noqa: E402
+from src.config import DATA_PATH, FAULT_KO, FEATURE_COLUMNS, FEATURE_KO, MODEL_PATH  # noqa: E402
 from src.model_rf import predict_frame  # noqa: E402
 
 TEI_POINT, TCI_POINT = 10, 28
@@ -36,7 +35,7 @@ GROUPS = {
 
 
 def main():
-    data = pd.read_csv(CSV, index_col=0)
+    data = pd.read_csv(DATA_PATH, index_col=0)
     point = data[(data["TEI"].round() == TEI_POINT) & (data["TCI"].round() == TCI_POINT)]
     bundle = joblib.load(MODEL_PATH)
     fault_model, severity_model = bundle["fault_model"], bundle["severity_model"]

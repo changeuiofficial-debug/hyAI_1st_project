@@ -5,6 +5,10 @@
 
 ## 2026-12-21
 
+### FrostByte CSV 경로를 저장소 설정에 맞춤
+- `precompute.py`, `precompute_replay.py`가 `src/config.py`의 `DATA_PATH`(`dataset/raw/FrostByte_2019.csv`)를 읽음.
+- README의 CSV 위치 안내를 고침.
+
 ### 변경 기록 파일 추가
 - 이 `CHANGELOG.md`를 만들고 지금까지의 커밋을 정리함.
 
