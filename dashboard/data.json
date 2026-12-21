@@ -1,0 +1,938 @@
+{
+ "operating_point": {
+  "TEI": 10,
+  "TCI": 28
+ },
+ "normal_std": {
+  "TEI": 0.0578,
+  "TEO": 0.6557,
+  "TCI": 0.1199,
+  "TCO": 0.8821,
+  "TEA": 0.521,
+  "TCA": 1.2119,
+  "PRC": 0.8095,
+  "PRE": 0.2139,
+  "TR_dis": 3.0829,
+  "T_suc": 1.1273,
+  "Tsh_dis": 1.0735,
+  "Tsh_suc": 0.194,
+  "TWCD": 0.8728,
+  "TWED": 0.6501,
+  "TRE": 1.1736,
+  "TRC": 2.0855,
+  "TO_feed": 2.2512,
+  "Cond_Capacity": 22.3673,
+  "Evap_Capacity": 18.4639,
+  "kW": 4.674,
+  "COP": 0.1733
+ },
+ "feature_columns": [
+  "TEI",
+  "TEO",
+  "TCI",
+  "TCO",
+  "TEA",
+  "TCA",
+  "PRC",
+  "PRE",
+  "TR_dis",
+  "T_suc",
+  "Tsh_dis",
+  "Tsh_suc",
+  "TWCD",
+  "TWED",
+  "TRE",
+  "TRC",
+  "TO_feed",
+  "Cond_Capacity",
+  "Evap_Capacity"
+ ],
+ "feature_ko": {
+  "TEI": "증발기 입구 물 온도 (°C)",
+  "TEO": "증발기 출구 물 온도 (°C)",
+  "TCI": "응축기 입구 물 온도 (°C)",
+  "TCO": "응축기 출구 물 온도 (°C)",
+  "TEA": "증발기 접근온도 (K)",
+  "TCA": "응축기 접근온도 (K)",
+  "PRC": "응축압력 (bar)",
+  "PRE": "저압측 압력 (bar)",
+  "TR_dis": "토출온도 (°C)",
+  "T_suc": "흡입온도 (°C)",
+  "Tsh_dis": "토출 과열도 (K)",
+  "Tsh_suc": "흡입 과열도 (K)",
+  "TWCD": "응축기 물 온도차 (K)",
+  "TWED": "증발기 물 온도차 (K)",
+  "TRE": "증발온도 (°C)",
+  "TRC": "응축온도 (°C)",
+  "TO_feed": "급유온도 (°C)",
+  "Cond_Capacity": "응축 열량 (kW)",
+  "Evap_Capacity": "증발 열량 (kW)"
+ },
+ "fault_ko": {
+  "NORMAL": "정상",
+  "CONDENSER_FLOW": "응축기 유량 감소",
+  "EVAPORATOR_FLOW": "증발기 유량 감소",
+  "NON_CONDENSABLES": "불응축 가스",
+  "REFRIGERANT_LEAK": "냉매 누설"
+ },
+ "groups": {
+  "NORMAL:0": {
+   "label": "NORMAL",
+   "sl": 0,
+   "rows": 128,
+   "sensors": {
+    "TEI": 10.006,
+    "TEO": 7.411,
+    "TCI": 28.007,
+    "TCO": 31.987,
+    "TEA": 2.322,
+    "TCA": 5.45,
+    "PRC": 14.071,
+    "PRE": 5.123,
+    "TR_dis": 50.419,
+    "T_suc": 7.847,
+    "Tsh_dis": 13.138,
+    "Tsh_suc": 2.779,
+    "TWCD": 4.011,
+    "TWED": 2.575,
+    "TRE": 5.103,
+    "TRC": 37.357,
+    "TO_feed": 37.273,
+    "Cond_Capacity": 100.917,
+    "Evap_Capacity": 73.14,
+    "kW": 16.065,
+    "COP": 4.522
+   },
+   "diagnosis": {
+    "label": "NORMAL",
+    "sl": 0,
+    "correct": true,
+    "location": [
+     {
+      "label": "NORMAL",
+      "p": 0.9374
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0601
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0025
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 0,
+      "p": 1.0
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "CONDENSER_FLOW:1": {
+   "label": "CONDENSER_FLOW",
+   "sl": 1,
+   "rows": 31,
+   "sensors": {
+    "TEI": 10.012,
+    "TEO": 7.455,
+    "TCI": 28.029,
+    "TCO": 32.181,
+    "TEA": 2.241,
+    "TCA": 5.441,
+    "PRC": 14.172,
+    "PRE": 5.147,
+    "TR_dis": 50.772,
+    "T_suc": 7.943,
+    "Tsh_dis": 13.067,
+    "Tsh_suc": 2.716,
+    "TWCD": 4.152,
+    "TWED": 2.564,
+    "TRE": 5.236,
+    "TRC": 37.617,
+    "TO_feed": 37.239,
+    "Cond_Capacity": 100.07,
+    "Evap_Capacity": 72.85,
+    "kW": 16.087,
+    "COP": 4.52
+   },
+   "diagnosis": {
+    "label": "CONDENSER_FLOW",
+    "sl": 1,
+    "correct": true,
+    "location": [
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.9783
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0217
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 1,
+      "p": 0.9962
+     },
+     {
+      "sl": 2,
+      "p": 0.0038
+     },
+     {
+      "sl": 3,
+      "p": 0.0
+     },
+     {
+      "sl": 4,
+      "p": 0.0
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "CONDENSER_FLOW:2": {
+   "label": "CONDENSER_FLOW",
+   "sl": 2,
+   "rows": 25,
+   "sensors": {
+    "TEI": 9.985,
+    "TEO": 7.509,
+    "TCI": 27.999,
+    "TCO": 32.809,
+    "TEA": 2.268,
+    "TCA": 5.436,
+    "PRC": 14.42,
+    "PRE": 5.148,
+    "TR_dis": 50.923,
+    "T_suc": 7.845,
+    "Tsh_dis": 12.678,
+    "Tsh_suc": 2.624,
+    "TWCD": 4.549,
+    "TWED": 2.563,
+    "TRE": 5.241,
+    "TRC": 38.246,
+    "TO_feed": 37.553,
+    "Cond_Capacity": 98.394,
+    "Evap_Capacity": 72.81,
+    "kW": 16.059,
+    "COP": 4.534
+   },
+   "diagnosis": {
+    "label": "CONDENSER_FLOW",
+    "sl": 2,
+    "correct": true,
+    "location": [
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.9398
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0519
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0083
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 2,
+      "p": 0.3232
+     },
+     {
+      "sl": 1,
+      "p": 0.292
+     },
+     {
+      "sl": 3,
+      "p": 0.2803
+     },
+     {
+      "sl": 4,
+      "p": 0.1044
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "CONDENSER_FLOW:3": {
+   "label": "CONDENSER_FLOW",
+   "sl": 3,
+   "rows": 23,
+   "sensors": {
+    "TEI": 9.979,
+    "TEO": 7.522,
+    "TCI": 27.949,
+    "TCO": 32.804,
+    "TEA": 2.268,
+    "TCA": 5.474,
+    "PRC": 14.452,
+    "PRE": 5.15,
+    "TR_dis": 51.294,
+    "T_suc": 7.89,
+    "Tsh_dis": 12.645,
+    "Tsh_suc": 2.68,
+    "TWCD": 4.914,
+    "TWED": 2.491,
+    "TRE": 5.254,
+    "TRC": 38.327,
+    "TO_feed": 38.113,
+    "Cond_Capacity": 96.239,
+    "Evap_Capacity": 70.609,
+    "kW": 16.393,
+    "COP": 4.294
+   },
+   "diagnosis": {
+    "label": "CONDENSER_FLOW",
+    "sl": 3,
+    "correct": true,
+    "location": [
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.9754
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0158
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0087
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 3,
+      "p": 0.6361
+     },
+     {
+      "sl": 4,
+      "p": 0.1698
+     },
+     {
+      "sl": 1,
+      "p": 0.1183
+     },
+     {
+      "sl": 2,
+      "p": 0.0759
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "CONDENSER_FLOW:4": {
+   "label": "CONDENSER_FLOW",
+   "sl": 4,
+   "rows": 19,
+   "sensors": {
+    "TEI": 9.977,
+    "TEO": 7.57,
+    "TCI": 28.0,
+    "TCO": 33.213,
+    "TEA": 2.263,
+    "TCA": 5.505,
+    "PRC": 14.608,
+    "PRE": 5.156,
+    "TR_dis": 51.924,
+    "T_suc": 7.767,
+    "Tsh_dis": 13.007,
+    "Tsh_suc": 2.519,
+    "TWCD": 5.297,
+    "TWED": 2.502,
+    "TRE": 5.289,
+    "TRC": 38.718,
+    "TO_feed": 38.507,
+    "Cond_Capacity": 95.627,
+    "Evap_Capacity": 71.051,
+    "kW": 16.531,
+    "COP": 4.308
+   },
+   "diagnosis": {
+    "label": "CONDENSER_FLOW",
+    "sl": 4,
+    "correct": true,
+    "location": [
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.997
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.003
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 4,
+      "p": 0.8111
+     },
+     {
+      "sl": 3,
+      "p": 0.1235
+     },
+     {
+      "sl": 2,
+      "p": 0.0341
+     },
+     {
+      "sl": 1,
+      "p": 0.0314
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "NON_CONDENSABLES:1": {
+   "label": "NON_CONDENSABLES",
+   "sl": 1,
+   "rows": 31,
+   "sensors": {
+    "TEI": 10.028,
+    "TEO": 7.43,
+    "TCI": 28.006,
+    "TCO": 32.002,
+    "TEA": 2.334,
+    "TCA": 7.561,
+    "PRC": 14.97,
+    "PRE": 5.122,
+    "TR_dis": 51.35,
+    "T_suc": 8.148,
+    "Tsh_dis": 11.617,
+    "Tsh_suc": 3.036,
+    "TWCD": 4.1,
+    "TWED": 2.549,
+    "TRE": 5.099,
+    "TRC": 39.614,
+    "TO_feed": 38.932,
+    "Cond_Capacity": 101.851,
+    "Evap_Capacity": 71.556,
+    "kW": 16.678,
+    "COP": 4.309
+   },
+   "diagnosis": {
+    "label": "NON_CONDENSABLES",
+    "sl": 1,
+    "correct": true,
+    "location": [
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.9852
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.01
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0049
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 1,
+      "p": 0.9555
+     },
+     {
+      "sl": 2,
+      "p": 0.0312
+     },
+     {
+      "sl": 3,
+      "p": 0.0093
+     },
+     {
+      "sl": 4,
+      "p": 0.004
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "NON_CONDENSABLES:2": {
+   "label": "NON_CONDENSABLES",
+   "sl": 2,
+   "rows": 26,
+   "sensors": {
+    "TEI": 9.991,
+    "TEO": 7.473,
+    "TCI": 28.007,
+    "TCO": 32.135,
+    "TEA": 2.48,
+    "TCA": 10.551,
+    "PRC": 16.246,
+    "PRE": 5.103,
+    "TR_dis": 53.771,
+    "T_suc": 7.893,
+    "Tsh_dis": 11.149,
+    "Tsh_suc": 2.896,
+    "TWCD": 4.037,
+    "TWED": 2.493,
+    "TRE": 4.994,
+    "TRC": 42.648,
+    "TO_feed": 39.889,
+    "Cond_Capacity": 100.661,
+    "Evap_Capacity": 70.087,
+    "kW": 17.802,
+    "COP": 3.907
+   },
+   "diagnosis": {
+    "label": "NON_CONDENSABLES",
+    "sl": 2,
+    "correct": true,
+    "location": [
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.9992
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0008
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 2,
+      "p": 0.9499
+     },
+     {
+      "sl": 1,
+      "p": 0.026
+     },
+     {
+      "sl": 3,
+      "p": 0.0218
+     },
+     {
+      "sl": 4,
+      "p": 0.0023
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "NON_CONDENSABLES:3": {
+   "label": "NON_CONDENSABLES",
+   "sl": 3,
+   "rows": 24,
+   "sensors": {
+    "TEI": 9.98,
+    "TEO": 8.268,
+    "TCI": 27.975,
+    "TCO": 30.785,
+    "TEA": 1.779,
+    "TCA": 10.288,
+    "PRC": 15.553,
+    "PRE": 5.379,
+    "TR_dis": 47.683,
+    "T_suc": 8.697,
+    "Tsh_dis": 6.706,
+    "Tsh_suc": 2.215,
+    "TWCD": 2.802,
+    "TWED": 1.721,
+    "TRE": 6.491,
+    "TRC": 41.022,
+    "TO_feed": 36.33,
+    "Cond_Capacity": 70.191,
+    "Evap_Capacity": 48.589,
+    "kW": 12.329,
+    "COP": 3.876
+   },
+   "diagnosis": {
+    "label": "NON_CONDENSABLES",
+    "sl": 3,
+    "correct": true,
+    "location": [
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 1.0
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 3,
+      "p": 0.9933
+     },
+     {
+      "sl": 4,
+      "p": 0.0039
+     },
+     {
+      "sl": 2,
+      "p": 0.0028
+     },
+     {
+      "sl": 1,
+      "p": 0.0
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "NON_CONDENSABLES:4": {
+   "label": "NON_CONDENSABLES",
+   "sl": 4,
+   "rows": 30,
+   "sensors": {
+    "TEI": 9.95,
+    "TEO": 7.575,
+    "TCI": 27.993,
+    "TCO": 31.849,
+    "TEA": 2.372,
+    "TCA": 14.12,
+    "PRC": 17.75,
+    "PRE": 5.132,
+    "TR_dis": 52.326,
+    "T_suc": 7.318,
+    "Tsh_dis": 6.168,
+    "Tsh_suc": 2.134,
+    "TWCD": 3.904,
+    "TWED": 2.463,
+    "TRE": 5.156,
+    "TRC": 46.008,
+    "TO_feed": 38.317,
+    "Cond_Capacity": 96.655,
+    "Evap_Capacity": 69.563,
+    "kW": 19.176,
+    "COP": 3.646
+   },
+   "diagnosis": {
+    "label": "NON_CONDENSABLES",
+    "sl": 4,
+    "correct": true,
+    "location": [
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.9983
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0017
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0
+     },
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 4,
+      "p": 0.9921
+     },
+     {
+      "sl": 3,
+      "p": 0.0063
+     },
+     {
+      "sl": 1,
+      "p": 0.0009
+     },
+     {
+      "sl": 2,
+      "p": 0.0007
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "REFRIGERANT_LEAK:1": {
+   "label": "REFRIGERANT_LEAK",
+   "sl": 1,
+   "rows": 86,
+   "sensors": {
+    "TEI": 9.985,
+    "TEO": 7.957,
+    "TCI": 27.988,
+    "TCO": 31.431,
+    "TEA": 9.485,
+    "TCA": 4.429,
+    "PRC": 13.477,
+    "PRE": 4.031,
+    "TR_dis": 50.151,
+    "T_suc": 8.11,
+    "Tsh_dis": 14.341,
+    "Tsh_suc": 9.679,
+    "TWCD": 3.42,
+    "TWED": 2.024,
+    "TRE": -1.478,
+    "TRC": 35.81,
+    "TO_feed": 38.286,
+    "Cond_Capacity": 85.297,
+    "Evap_Capacity": 57.511,
+    "kW": 14.619,
+    "COP": 3.877
+   },
+   "diagnosis": {
+    "label": "REFRIGERANT_LEAK",
+    "sl": 1,
+    "correct": true,
+    "location": [
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 1.0
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 1,
+      "p": 1.0
+     },
+     {
+      "sl": 2,
+      "p": 0.0
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  },
+  "REFRIGERANT_LEAK:2": {
+   "label": "REFRIGERANT_LEAK",
+   "sl": 2,
+   "rows": 76,
+   "sensors": {
+    "TEI": 9.992,
+    "TEO": 9.023,
+    "TCI": 28.007,
+    "TCO": 30.046,
+    "TEA": 17.508,
+    "TCA": 2.551,
+    "PRC": 12.3,
+    "PRE": 3.077,
+    "TR_dis": 45.916,
+    "T_suc": 6.272,
+    "Tsh_dis": 13.316,
+    "Tsh_suc": 14.746,
+    "TWCD": 2.036,
+    "TWED": 0.976,
+    "TRE": -8.481,
+    "TRC": 32.584,
+    "TO_feed": 34.883,
+    "Cond_Capacity": 50.497,
+    "Evap_Capacity": 28.009,
+    "kW": 8.745,
+    "COP": 3.231
+   },
+   "diagnosis": {
+    "label": "REFRIGERANT_LEAK",
+    "sl": 2,
+    "correct": true,
+    "location": [
+     {
+      "label": "REFRIGERANT_LEAK",
+      "p": 1.0
+     },
+     {
+      "label": "CONDENSER_FLOW",
+      "p": 0.0
+     },
+     {
+      "label": "NON_CONDENSABLES",
+      "p": 0.0
+     },
+     {
+      "label": "NORMAL",
+      "p": 0.0
+     }
+    ],
+    "severity": [
+     {
+      "sl": 2,
+      "p": 1.0
+     },
+     {
+      "sl": 1,
+      "p": 0.0
+     }
+    ],
+    "row_hit_rate": 1.0
+   }
+  }
+ },
+ "fault_table": {
+  "CONDENSER_FLOW": {
+   "1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "3": [
+    4.9,
+    0.41,
+    1.1
+   ],
+   "4": [
+    4.7,
+    0.32,
+    1.21
+   ]
+  },
+  "EVAPORATOR_FLOW": {
+   "1": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "2": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "3": [
+    2.8,
+    0.16,
+    0.76
+   ],
+   "4": [
+    5.1,
+    0.41,
+    1.29
+   ]
+  },
+  "NON_CONDENSABLES": {
+   "1": [
+    6.7,
+    0.72,
+    1.31
+   ],
+   "2": [
+    18.6,
+    2.11,
+    3.26
+   ],
+   "3": [
+    21.2,
+    2.23,
+    3.92
+   ],
+   "4": [
+    30.3,
+    3.16,
+    5.46
+   ]
+  },
+  "REFRIGERANT_LEAK": {
+   "1": [
+    14.0,
+    1.1,
+    3.43
+   ],
+   "2": [
+    54.6,
+    5.47,
+    null
+   ]
+  },
+  "NORMAL": {
+   "0": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "high_load_normal_kw": 20.8,
+ "normal_kw": {
+  "low": 10.2,
+  "mid": 15.8,
+  "high": 20.8
+ },
+ "price": {
+  "여름": {
+   "경부하": 110.9,
+   "중간부하": 163.8,
+   "최대부하": 245.9
+  },
+  "봄가을": {
+   "경부하": 110.9,
+   "중간부하": 133.4,
+   "최대부하": 164.1
+  },
+  "겨울": {
+   "경부하": 117.9,
+   "중간부하": 164.0,
+   "최대부하": 221.5
+  }
+ },
+ "hours": {
+  "여름": "LLLLLLLLLMMPMPPPPPMMMMML",
+  "봄가을": "LLLLLLLLLMMPMPPPPPMMMMML",
+  "겨울": "LLLLLLLLLMPPMMMMMPPPMMPL"
+ },
+ "mismatches": []
+}
