@@ -1,3 +1,16 @@
+## Flow Chart
+```mermaid
+flowchart LR
+  A[FrostByte_2019.csv<br/>원본데이터] --> B[split_dataset.py<br/>전처리·분할]
+  B --> C[train.py<br/>RF 학습]
+  C --> M[(model.joblib)]
+  M --> D[evaluate_rf.py<br/>성능 평가]
+  M --> E[diagnose.py<br/>고장 진단]
+  E --> F[cost.py<br/>추가 요금]
+  D --> G[app.py<br/>결과화면
+  F --> G
+```
+
 ## 폴더 구성
 
 ```
