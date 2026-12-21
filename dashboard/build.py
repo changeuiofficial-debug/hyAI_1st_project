@@ -30,7 +30,10 @@ fonts = "\n".join(
 # 리플레이 데이터: 모델 시험 800개 (precompute_test.py 결과). 없으면 리플레이 버튼을 숨긴다.
 rp = HERE / "test_replay.json"
 replay = rp.read_text(encoding="utf-8") if rp.exists() else "null"
-html = template.replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
+# 쉬운 화면의 시간 순서 타임라인 (precompute_replay.py 결과). 없으면 그 칸을 숨긴다.
+tp = HERE / "replay.json"
+timeline = tp.read_text(encoding="utf-8") if tp.exists() else "null"
+html = template.replace("/*__TIMELINE__*/", timeline).replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
 assert "/*__" not in html, "자리표시자가 남았습니다"
 out = HERE / "chiller_dashboard.html"
 out.write_text(html, encoding="utf-8")
