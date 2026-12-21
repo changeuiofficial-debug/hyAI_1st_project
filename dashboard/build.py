@@ -27,8 +27,8 @@ fonts = "\n".join(
     % (rng, base64.b64encode((HERE / "vendor" / f"Pretendard-{w}.subset.woff2").read_bytes()).decode())
     for w, rng in FONTS
 )
-# 리플레이 데이터 (precompute_replay.py 결과). 없으면 리플레이 버튼을 숨긴다.
-rp = HERE / "replay.json"
+# 리플레이 데이터: 모델 시험 800개 (precompute_test.py 결과). 없으면 리플레이 버튼을 숨긴다.
+rp = HERE / "test_replay.json"
 replay = rp.read_text(encoding="utf-8") if rp.exists() else "null"
 html = template.replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
 assert "/*__" not in html, "자리표시자가 남았습니다"
