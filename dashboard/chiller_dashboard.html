@@ -309,21 +309,20 @@ html[data-theme=light] .card,html[data-theme=light] .chain{box-shadow:0 2px 12px
 :root{--z:1;--zh:1;--sideTop:72px}
 .side{position:fixed;top:var(--sideTop);bottom:50px;z-index:5;transition:opacity .25s var(--ease-out)}
 .sideL{left:16px}
-.sideR{right:16px}
+.sideL .chain{position:static;width:auto;display:flex;flex-direction:column;height:auto;min-height:0;border-radius:12px;margin-top:10px}
 .side>section{zoom:var(--z)}
 .sideL .copy{position:static;width:272px;display:flex;flex-direction:column}
 .sideL .cards{position:static;width:auto;max-height:none;margin-top:10px;gap:8px}
 .sideL .card{padding:10px 12px}
 .sideL .diag{min-height:178px}
-.sideR .chain{position:static;width:252px;display:flex;flex-direction:column;height:auto;min-height:0;border-radius:12px}
-.sideR .cell{padding:8px 12px;gap:4px}
-.sideR .cell::before{inset:3px}
-.sideR .arrow{height:12px}
-.sideR .arrow svg{transform:rotate(90deg);width:11px;height:11px}
-.sideR .money{grid-template-columns:auto 1fr;gap:2px 8px}
-.sideR .money dd{font-size:13px}
-.sideR .money dd.hl{font-size:15px}
-.sideR .vtext .big{font-size:17px}
+.sideL .chain .cell{padding:8px 12px;gap:4px}
+.sideL .chain .cell::before{inset:3px}
+.sideL .chain .arrow{height:12px}
+.sideL .chain .arrow svg{transform:rotate(90deg);width:11px;height:11px}
+.sideL .chain .money{grid-template-columns:auto 1fr;gap:2px 8px}
+.sideL .chain .money dd{font-size:13px}
+.sideL .chain .money dd.hl{font-size:15px}
+.sideL .chain .vtext .big{font-size:17px}
 header{zoom:var(--zh)}
 .drawer-btn{font-size:15px;padding:6px 14px}
 .foot-note{font-size:14px}
@@ -350,9 +349,9 @@ header{position:fixed}
 .cell .sub,.diag .conf,.lamp .dv,.fault .nm small{color:var(--ink2)}
 .gmin,.mticks text,.munit{fill:var(--ink2)}
 /* 좁아진 칸에 맞추기 */
-.sideR .vis{gap:8px}
-.sideR .thermo{column-gap:4px}
-.sideR .thermo svg{width:22px;height:56px}
+.sideL .chain .vis{gap:8px}
+.sideL .chain .thermo{column-gap:4px}
+.sideL .chain .thermo svg{width:22px;height:56px}
 .thermo b .ar{font-style:normal;font-size:.62em;margin-right:2px;vertical-align:.15em}
 .sideL .fault{gap:6px;padding:6px 8px}
 .sideL .fault .nm{white-space:nowrap;min-width:0}
@@ -402,6 +401,25 @@ body.replay #faults,body.replay .blockt:has(#faultTitle){display:none}
 .rphours .bar i{display:block;height:100%;border-radius:3px;transition:width .3s}
 .rphours .hr b{text-align:right;color:var(--ink);font-weight:700}
 body.replay .date input{opacity:.5}
+/* ---------- 리플레이 타임라인 ---------- */
+.tl{position:fixed;right:16px;left:var(--tlL,320px);bottom:var(--tlB,64px);height:var(--tlH,240px);z-index:5;display:flex;flex-direction:column;gap:6px;padding:10px 14px 8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);transition:opacity .25s var(--ease-out)}
+body:not(.replay) .tl{display:none}
+.sideL .cards[hidden]{display:none!important}
+body.replay .toast{bottom:calc(var(--tlB) + var(--tlH) + 10px)!important}
+.tlh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.tlh b{font-size:14px;font-weight:800}
+.tllg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--ink2)}
+.tllg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tllg i.ln{width:16px;height:3px;border-radius:2px;background:#FF8A6B;vertical-align:3px}
+.tlc{position:relative;flex:1;min-height:0;cursor:ew-resize;touch-action:none;outline-offset:3px}
+.tlc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tlcur{position:absolute;top:0;bottom:22px;left:0;width:0;pointer-events:none;will-change:transform}
+.tlcur::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--ink)}
+.tlcur::after{content:"";position:absolute;top:-4px;left:-6px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.tltip{position:absolute;top:58px;left:0;width:210px;padding:8px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line2);font-size:12px;line-height:1.5;pointer-events:none;will-change:transform;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.tltip b{display:block;font-size:13px}
+.tltip .bad{color:var(--danger);font-weight:700}
+body.only3d .tl{opacity:0!important;pointer-events:none}
 /* 끌어서 돌리는 동안에는 3D 모델만 */
 body.only3d header,body.only3d .status,body.only3d nav.layers,body.only3d .side,body.only3d footer,body.only3d #tags,body.only3d #heat,body.only3d .toast,body.only3d .drawer{opacity:0!important;pointer-events:none}
 header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
@@ -437,17 +455,14 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         <div class="rpspd" id="rpSpd"><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="4">×4</button></div>
         <span class="rppos" id="rpPos"></span>
       </div>
-      <div class="rpstrip" id="rpStrip" title="눌러서 그 시점으로 이동"><canvas></canvas><i class="cur"></i></div>
-      <div class="rplegend"><span><i style="background:var(--line2)"></i>정상</span><span><i style="background:#FF7A3D"></i>응축기 유량</span><span><i style="background:#A98BFF"></i>불응축</span><span><i style="background:#FF4D5E"></i>냉매 누설</span><span><i class="x"></i>모델 틀림</span></div>
       <div class="rpcum"><span>누적 추가 요금</span><b id="rpCum"></b></div>
-      <div class="rphours" id="rpHours"></div>
     </div>
   </div>
   <div class="blockt"><span id="faultTitle">고장 넣기</span><span>누르면 시작 · 다시 누르면 멈춤</span></div>
   <div class="faults" id="faults"></div>
   <div class="blockt" id="slistTitle"><span>이 레이어의 센서값</span><span>정상 대비</span></div>
   <div class="slist" id="slist"></div>
-<aside class="cards">
+<aside class="cards" hidden>
   <div class="card" id="lampCard">
     <h3><span>경고등 · 증발기 출구 물 온도</span></h3>
     <div class="lamp">
@@ -469,11 +484,8 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
     <div class="note" id="dNote"></div>
   </div>
 </aside>
-</section></div>
-
-
-
-<div class="side sideR"><section class="chain" id="chain">
+</section>
+<section class="chain" id="chain">
   <div class="cell" data-i="0"><h4>물 온도 <span class="h4n">정상 대비</span></h4>
     <div class="vis">
       <div class="thermo" id="thEW"><svg viewBox="0 0 40 84"><rect class="tube" x="13" y="3" width="14" height="64" rx="7"/><rect class="tfill" x="17" y="8" width="6" height="58" rx="3"/><circle class="tbulb" cx="20" cy="71" r="10"/><line class="tnorm" x1="29" y1="37" x2="36" y2="37"/><text class="tlab" x="37" y="34" text-anchor="end">정상</text></svg><b></b><span>냉수</span></div>
@@ -505,6 +517,11 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
     <div class="sub" id="sparkS">고장을 넣으면 쌓입니다 · 1초 = 운전 1시간</div>
   </div>
 </section></div>
+
+<section class="tl" id="tl" aria-label="리플레이 타임라인">
+  <div class="tlh"><b>타임라인</b><span class="tllg"><span><i style="background:var(--g500)"></i>정상</span><span><i style="background:var(--caution)"></i>초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span>▼ 모델이 틀린 시점</span><span><i class="ln"></i>누적 추가 요금 중간값 · 띠 = 최소~최대</span></span></div>
+  <div class="tlc" id="tlChart" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+</section>
 
 <footer>
   <button class="drawer-btn" data-d="dAll">계산 근거 <b id="fbSeason"></b><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6.5l3-3 3 3"/></svg></button>
@@ -2188,8 +2205,11 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   // 장면 중심을 왼쪽 글과 오른쪽 카드 사이로 옮긴다
-  const left = document.querySelector(".sideL").getBoundingClientRect().right, right = document.querySelector(".sideR").getBoundingClientRect().left;
-  const shiftX = (left + right) / 2 - w / 2, shiftY = 0;
+  const left = document.querySelector(".sideL").getBoundingClientRect().right, right = w;
+  const top = document.querySelector("header").getBoundingClientRect().bottom;
+  const bottom = S.mode === "replay" ? $("#tl").getBoundingClientRect().top : $("#layers").getBoundingClientRect().top;
+  const shiftX = (left + right) / 2 - w / 2, shiftY = (top + bottom) / 2 - h / 2;
+  camera.zoom = Math.max(0.55, Math.min(1, (bottom - top) / (h * 0.8)));
   camera.setViewOffset(w, h, -shiftX, -shiftY, w, h);
   camera.updateProjectionMatrix();
 }
@@ -2201,10 +2221,16 @@ function fitSides() {
   root.setProperty("--z", 1); root.setProperty("--zh", 1);
   const zh = Math.min(1.5, innerWidth / Math.max(1, hd.scrollWidth + 40));
   root.setProperty("--zh", zh.toFixed(3)); root.setProperty("--sideTop", Math.round(60 * zh + 10) + "px");
-  const L = document.querySelector(".sideL .copy"), Rt = document.querySelector(".sideR .chain");
-  const avail = innerHeight - (60 * zh + 10) - 50;
-  const z = Math.max(1, Math.min(Z_MAX, avail / L.offsetHeight, avail / Rt.offsetHeight, (innerWidth * 0.31) / L.offsetWidth, (innerWidth * 0.31) / Rt.offsetWidth));
+  const L = document.querySelector(".sideL .copy"), Ch = document.querySelector(".sideL .chain");
+  const avail = innerHeight - (60 * zh + 10) - 50 - 24, tall = L.offsetHeight + Ch.offsetHeight + 10;
+  const z = Math.max(0.7, Math.min(Z_MAX, avail / tall, (innerWidth * 0.3) / L.offsetWidth));
   root.setProperty("--z", z.toFixed(3));
+  // 타임라인: 왼쪽 열 오른쪽부터 화면 끝까지, 레이어 버튼 바로 위
+  const lr = document.querySelector(".sideL").getBoundingClientRect(), nav = $("#layers").getBoundingClientRect();
+  root.setProperty("--tlL", Math.round(lr.right + 16) + "px");
+  root.setProperty("--tlB", Math.round(innerHeight - nav.top + 8) + "px");
+  root.setProperty("--tlH", Math.round(Math.max(190, Math.min(300, innerHeight * 0.3))) + "px");
+  if (S.mode === "replay") requestAnimationFrame(rpDrawStrip);
   resize();
 }
 addEventListener("resize", fitSides);
@@ -2328,16 +2354,44 @@ function rpUse(k, play) {
   rpDrawStrip(); rpSeek(0, true); RP.playing = !!play; RP.last = performance.now(); RP.acc = 0; rpRender();
   if (play) toast(`<b>${FAULTS[SCEN[k].label].ko}</b> 시나리오 · ${RP.list.length}행`);
 }
+// 타임라인 차트: 위 두 줄 = 정답·모델 (심각도 색), 아래 = 누적 추가 요금 (선 = 중간값, 띠 = 최소~최대)
+const TL = { PL: 62, PR: 12, PT: 2, geo: null };
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function sevCol(lab, sl) { if (lab === "NORMAL" || !FAULTS[lab]) return css("--g500"); const m = FAULTS[lab].max; return css(sl >= m ? "--danger" : sl === 1 ? "--caution" : "--warn"); }
+const niceMax = (m) => { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; };
 function rpDrawStrip() {
-  const cv = $("#rpStrip canvas"), w = cv.clientWidth, hgt = cv.clientHeight; if (!w) return;
-  const dpr = devicePixelRatio || 1; cv.width = w * dpr; cv.height = hgt * dpr;
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
-  const n = RP.list.length, bw = w / n, gray = getComputedStyle(document.documentElement).getPropertyValue("--line2").trim();
-  RP.list.map((ri) => RPD.rows[ri]).forEach((r, i) => {
-    const [lab, sl] = r.truth, col = FAULT_COL[lab] || gray, frac = lab === "NORMAL" ? 0.3 : 0.35 + 0.65 * (sl / (FAULTS[lab] ? FAULTS[lab].max : 4));
-    g.fillStyle = col; g.fillRect(i * bw, hgt * (1 - frac), Math.ceil(bw), hgt * frac);
-    if (!r.ok) { g.fillStyle = "#FF4D5E"; g.beginPath(); g.moveTo(i * bw - 3, 0); g.lineTo(i * bw + bw + 3, 0); g.lineTo(i * bw + bw / 2, 6); g.fill(); }
-  });
+  if (!RPD || !RP.list.length) return;
+  const box = $("#tlChart"), cv = box.querySelector("canvas"), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const rows = RP.list.map((ri) => RPD.rows[ri]), n = rows.length, { PL, PR, PT } = TL, pw = W - PL - PR;
+  const x = (i) => PL + (n > 1 ? (i / (n - 1)) * pw : 0), bw = pw / Math.max(1, n - 1);
+  const lh = Math.max(14, Math.min(20, H * 0.09)), lane = [PT, PT + lh + 6], py0 = lane[1] + lh + 26, py1 = H - 22, ph = Math.max(10, py1 - py0);
+  const ink = css("--ink"), ink2 = css("--ink2"), ink3 = css("--ink3"), line = css("--line2"), loss = "#FF8A6B";
+  g.font = "600 12px Pretendard, sans-serif"; g.textBaseline = "middle";
+  ["정답", "모델"].forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 10, lane[k] + lh / 2); });
+  rows.forEach((r, i) => [r.truth, r.pred].forEach((p, k) => {
+    g.fillStyle = sevCol(p[0], p[1]); g.globalAlpha = p[0] === "NORMAL" ? 0.5 : 1;
+    g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1;
+  }));
+  rows.forEach((r, i) => { if (r.ok) return; g.fillStyle = ink; g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.5; g.strokeRect(x(i) - bw / 2 + 1, lane[1] + 1, Math.max(1, bw - 2), lh - 2); });
+  const cum = RP.cum, mx = niceMax(Math.max(1, cum[n - 1][1]) * 1.05), y = (v) => py1 - (v / mx) * ph;
+  g.lineWidth = 1; g.textAlign = "right";
+  for (let t = 0; t <= 3; t++) { const v = (mx / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.fillText(v >= 1000 ? `₩${(v / 1000).toLocaleString("ko-KR", { maximumFractionDigits: 1 })}천` : `₩${Math.round(v)}`, PL - 8, yy); }
+  g.globalAlpha = 0.25; g.fillStyle = loss; g.beginPath(); cum.forEach((c, i) => g[i ? "lineTo" : "moveTo"](x(i), y(c[1]))); for (let i = n - 1; i >= 0; i--) g.lineTo(x(i), y(cum[i][0])); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = loss; g.lineWidth = 2.5; g.beginPath(); cum.forEach((c, i) => g[i ? "lineTo" : "moveTo"](x(i), y((c[0] + c[1]) / 2))); g.stroke();
+  g.textAlign = "center"; g.fillStyle = ink3; g.font = "600 11.5px Pretendard, sans-serif";
+  for (let t = 0; t <= 6; t++) { const i = Math.round(((n - 1) / 6) * t), d = rows[i].time; g.fillText(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, Math.min(W - 20, Math.max(PL + 14, x(i))), py1 + 12); }
+  const f0 = rows.findIndex((r) => r.truth[0] !== "NORMAL");
+  if (f0 > 0) { const fx = x(f0) - bw / 2; g.strokeStyle = ink2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(fx, py0 - 10); g.lineTo(fx, py1); g.stroke(); g.setLineDash([]); g.fillStyle = ink2; g.textAlign = "left"; g.font = "700 12px Pretendard, sans-serif"; g.fillText("실제 고장 시작", fx + 6, py0 - 6); }
+  TL.geo = { n, x, W };
+  rpCursor();
+}
+function rpCursor() {
+  if (!TL.geo || !RP.row) return;
+  const px = TL.geo.x(RP.i), tw = 210;
+  $("#tlChart .tlcur").style.transform = `translateX(${px}px)`;
+  $("#tlTip").style.transform = `translateX(${Math.min(TL.geo.W - tw - 4, Math.max(TL.PL, px + 14))}px)`;
 }
 function rpRender() {
   const r = RP.row, n = RP.list.length;
@@ -2349,11 +2403,11 @@ function rpRender() {
   pd.innerHTML = `${rpLabel(r.pred[0], r.pred[1])} <span class="${r.ok ? "ok" : "ng"}">${r.ok ? "✓ 맞음" : "✗ 틀림"}</span>`;
   $("#rpPos").textContent = `${RP.i + 1} / ${n}`;
   $("#rpPlay").classList.toggle("on", RP.playing); $("#rpPlay").setAttribute("aria-label", RP.playing ? "일시정지" : "재생");
-  $("#rpStrip .cur").style.left = `calc(${((RP.i + 0.5) / n) * 100}% - 1px)`;
   const [lo, hi] = RP.cum[RP.i];
+  $("#tlTip").innerHTML = `<b>${$("#rpTime").textContent}</b>정답 ${rpLabel(...r.truth)}<br>모델 ${rpLabel(r.pred[0], r.pred[1])} ${r.ok ? "· 맞음" : '<span class="bad">· 틀림</span>'}<br>누적 ₩${won(Math.round((lo + hi) / 2))}`;
+  $("#tlChart").setAttribute("aria-valuenow", RP.i); $("#tlChart").setAttribute("aria-valuemax", n - 1);
+  rpCursor();
   $("#rpCum").textContent = lo < 1 && hi < 1 ? "₩0" : `₩${won(Math.round(lo))} ~ ₩${won(Math.round(hi))}`;
-  const H = RP.hrs[RP.i], fin = RP.hrs[n - 1], maxH = Math.max(1, ...Object.values(fin));
-  $("#rpHours").innerHTML = Object.entries(H).filter(([k]) => fin[k] > 0 || k === SCEN[RP.sc].label).map(([k, v]) => `<div class="hr"><span>${FAULTS[k].ko.replace(" 감소", "")}</span><span class="bar"><i style="width:${(v / maxH) * 100}%;background:${FAULT_COL[k]}"></i></span><b>${v.toFixed(1)}h</b></div>`).join("");
 }
 function rpSeek(i, quiet) {
   if (!RPD) return;
@@ -2388,15 +2442,15 @@ function setMode(m) {
   if (m === "replay" && !RPD) { toast("리플레이 데이터가 없습니다"); return; }
   document.querySelectorAll("#modeSw button").forEach((b) => b.classList.toggle("on", b.dataset.m === m));
   S.mode = m; document.body.classList.toggle("replay", m === "replay"); dateInput.disabled = m === "replay";
-  if (m === "replay") { S.cum = []; S.simHour = 0; fitSides(); rpUse(RP.sc, true); }
-  else { RP.playing = false; RP.row = null; RP.sens = null; N = N0; S.date = new Date(); dateInput.value = iso(S.date); resetAll(false); fitSides(); }
+  if (m === "replay") { S.cum = []; S.simHour = 0; fitSides(); rpUse(RP.sc, true); requestAnimationFrame(() => { resize(); rpDrawStrip(); }); }
+  else { RP.playing = false; RP.row = null; RP.sens = null; N = N0; S.date = new Date(); dateInput.value = iso(S.date); resetAll(false); fitSides(); requestAnimationFrame(resize); }
 }
 document.querySelectorAll("#modeSw button").forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
 $("#rpPlay").onclick = rpToggle;
 document.querySelectorAll("#rpSpd button").forEach((b) => (b.onclick = () => { RP.speed = +b.dataset.s; document.querySelectorAll("#rpSpd button").forEach((x) => x.classList.toggle("on", x === b)); }));
 (() => {
-  const st = $("#rpStrip"); let down = false;
-  const go = (e) => { const b = st.getBoundingClientRect(); rpSeek(Math.floor(((e.clientX - b.left) / b.width) * RP.list.length), true); };
+  const st = $("#tlChart"); let down = false;
+  const go = (e) => { const b = st.getBoundingClientRect(); rpSeek(Math.round(((e.clientX - b.left - TL.PL) / (b.width - TL.PL - TL.PR)) * (RP.list.length - 1)), true); };
   st.addEventListener("pointerdown", (e) => { down = true; st.setPointerCapture(e.pointerId); go(e); });
   st.addEventListener("pointermove", (e) => { if (down) go(e); });
   st.addEventListener("pointerup", () => (down = false));
