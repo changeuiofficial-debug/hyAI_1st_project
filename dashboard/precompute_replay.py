@@ -19,10 +19,9 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 # hyAI_1st_project 안의 dashboard/ 에 있으면 바로 위가 저장소, 따로 있으면 옆 폴더가 저장소
 REPO = HERE.parent if (HERE.parent / "src").is_dir() else HERE.parent / "hyAI_1st_project"
-FROSTBYTE = next((d / "FrostByte_2019.csv" for d in (HERE.parent, REPO, REPO.parent) if (d / "FrostByte_2019.csv").exists()), REPO.parent / "FrostByte_2019.csv")
 sys.path.insert(0, str(REPO))
 
-from src.config import FEATURE_COLUMNS, MODEL_PATH  # noqa: E402
+from src.config import DATA_PATH, FEATURE_COLUMNS, MODEL_PATH  # noqa: E402
 from src.model_rf import predict_frame  # noqa: E402
 
 KEEP = FEATURE_COLUMNS + ["kW", "COP"]
@@ -37,7 +36,7 @@ def main(csv_path: Path):
     rows = rows.sort_values("timestamp").reset_index(drop=True)
 
     # 운전점별 정상 중앙값
-    fb = pd.read_csv(FROSTBYTE, index_col=0)
+    fb = pd.read_csv(DATA_PATH, index_col=0)
     normal = fb[fb["Label"] == "NORMAL"].copy()
     normal["key"] = [op_key(a, b) for a, b in zip(normal["TEI"], normal["TCI"])]
     normals = {k: {c: round(float(v), 3) for c, v in g[KEEP].median().items()} for k, g in normal.groupby("key")}
