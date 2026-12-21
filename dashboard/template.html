@@ -364,7 +364,79 @@ header{position:fixed}
 body.replay #tv{display:grid}
 body.replay #scene,body.replay #tags,body.replay #tip,body.replay .heat,body.replay .side,body.replay footer,body.replay .layers,body.replay .drawer,body.replay #topStatus,body.replay .date{display:none!important}
 body.replay .toast{top:14px!important;bottom:auto!important}
-#tv{position:fixed;top:64px;left:16px;right:16px;bottom:14px;z-index:5;grid-template-columns:minmax(270px,300px) minmax(0,1fr) minmax(300px,350px);gap:14px;font-size:13px}
+#tv{position:fixed;top:64px;left:16px;right:16px;bottom:14px;z-index:5;grid-template-columns:minmax(270px,300px) minmax(0,1fr) minmax(300px,350px);grid-template-rows:auto minmax(0,1fr);gap:12px 14px;font-size:13px}
+.tvtop{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--glass)}
+.tvhl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#tvHl{font-size:19px;font-weight:700;letter-spacing:-.01em}
+#tvHl b{font-weight:800}
+#tvHl em{font-style:normal;font-weight:800;color:var(--g400);margin-left:6px}
+#tvHs{font-size:13px;line-height:1.5;color:var(--ink2)}
+#tvHs b{color:var(--ink)}
+.tvview{display:flex;border:1px solid var(--line2);border-radius:999px;padding:3px;flex:none}
+.tvview button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink2)}
+.tvview button.on{background:var(--ink);color:var(--bg)}
+#tv.simple>:not(#tvS){display:none!important}
+#tv:not(.simple) #tvS{display:none!important}
+#tv:not(.simple) .simple-only{display:none!important}
+#tvS{grid-column:1/-1;grid-row:1/-1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 24px;border:1px solid var(--line);border-radius:14px;background:var(--glass);text-align:center}
+#tvS .sk{font-size:14px;font-weight:700;color:var(--ink2)}
+#tvS h2{font-size:clamp(24px,2.6vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+#tvS h2 em{font-style:normal;color:var(--g400)}
+#tvS .ss{font-size:15px;line-height:1.6;color:var(--ink2);max-width:760px}
+#tvS .ss b{color:var(--ink)}
+.sbody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;text-align:left}
+.sleft,.sright{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.st{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st small{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.st .sn{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12.5px;flex:none}
+.spanels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.spanel{border-radius:10px;background:var(--bg2);padding:8px 12px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.spanel h4{font-size:14px;font-weight:800}
+.sgrid{display:grid;grid-template-columns:repeat(25,1fr);gap:2px}
+.sgrid i{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line2);transition:background .2s}
+.sgrid i.ok{background:color-mix(in srgb,var(--g500) 60%,transparent);box-shadow:none}
+.sgrid i.ng{background:var(--danger);box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 35%,transparent);transform:scale(1.25)}
+.spanel .sc{font-size:13px;font-weight:700;color:var(--ink2)}
+.spanel .sc b{color:var(--ink);font-size:17px}
+.spanel .sc .ng{color:var(--danger)}
+.slg{display:flex;justify-content:center;gap:18px;font-size:13px;font-weight:600;color:var(--ink2)}
+.slg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--line2)}
+.slg i.ok{background:color-mix(in srgb,var(--g500) 60%,transparent);box-shadow:none}
+.slg i.ng{background:var(--danger);box-shadow:none}
+.swhy{min-height:24px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+.tlsc{display:flex;gap:6px;flex-wrap:wrap}
+.tlsc button{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.tlsc button i{width:9px;height:9px;border-radius:50%}
+.tlsc button.on{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+.tlbox{position:relative;flex:1;min-height:200px;cursor:ew-resize;touch-action:none;outline-offset:3px}
+.tlbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tlcur{position:absolute;top:0;bottom:22px;left:0;width:0;pointer-events:none;will-change:transform}
+.tlcur::before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:var(--ink)}
+.tlcur::after{content:"";position:absolute;top:-4px;left:-6px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.tltip{position:absolute;top:96px;left:0;width:200px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line2);font-size:12.5px;line-height:1.55;pointer-events:none;will-change:transform;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.tltip b{display:block;font-size:13px}
+.tltip .bad{color:var(--danger);font-weight:800}
+.tllg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--ink2)}
+.tllg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tllg i.ln{width:16px;height:3px;border-radius:2px;background:#FF8A6B;vertical-align:3px}
+.tlsum{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.55;color:var(--ink2)}
+.tlsum b{color:var(--ink)}
+.tlplay{width:32px;height:32px;border-radius:50%;background:var(--g500);display:grid;place-items:center;flex:none}
+.tlplay::before{content:"";border-left:10px solid #06120B;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.tlplay.on::before{width:9px;height:11px;border:0;margin:0;background:linear-gradient(90deg,#06120B 0 35%,transparent 35% 65%,#06120B 65%)}
+@media (max-width:1100px){.sbody{grid-template-columns:1fr}.tlbox{min-height:260px}}
+.swhy b{color:var(--ink)}
+.swhy ul{list-style:none;display:flex;flex-direction:column;gap:2px}
+.swhy li::before{content:"• ";color:var(--danger);font-weight:900}
+.sctl{display:flex;gap:10px}
+.sctl .tvbtn{font-size:13.5px;padding:7px 14px}
+.tvconf{display:flex;flex-direction:column;gap:5px}
+.tvconf button{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start;text-align:left;font-size:12.5px;line-height:1.5;font-weight:600;padding:7px 9px;border-radius:8px;background:var(--bg2);color:var(--ink2)}
+.tvconf button b{color:var(--ink)}
+.tvconf button:hover,.tvconf button.on{outline:1.5px solid var(--ink2)}
+.tvconf button i{width:14px;height:14px;margin-top:2px;border-radius:3px;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:900;color:#fff}
+.tvconf button i.x{background:var(--danger)} .tvconf button i.w{background:var(--warn)}
+.tvconf .none{font-size:12px;color:var(--ink3)}
 #tv .col{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;scrollbar-width:thin}
 .tvc{border:1px solid var(--line);border-radius:12px;background:var(--glass);padding:12px 14px;display:flex;flex-direction:column;gap:9px}
 .tvc h3{font-size:14px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -419,7 +491,7 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .tvblk h4{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:1px}
 .tvblk h4 i{width:10px;height:10px;border-radius:3px}
 .tvblk h4 small{font-size:11.5px;font-weight:600;color:var(--ink2)}
-.tvrow{display:grid;grid-template-columns:34px auto 1fr;align-items:start;gap:6px}
+.tvrow{display:grid;grid-template-columns:44px auto 1fr;align-items:start;gap:6px}
 .tvrow .sl{font-size:11px;font-weight:700;color:var(--ink2);line-height:var(--cs);white-space:nowrap}
 .tvrow .er{font-size:11px;font-weight:800;color:var(--danger);line-height:var(--cs);white-space:nowrap}
 .tvrow .er.w{color:var(--warn)}
@@ -562,51 +634,79 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
   </div>
 </section></div>
 
-<main id="tv" aria-label="모델 시험 리플레이">
+<main id="tv" class="simple" aria-label="모델 시험 리플레이">
+  <section id="tvS">
+    <p class="sk">칠러 고장 진단 모델 · 시험 결과</p>
+    <h2 id="tvSH"></h2>
+    <p class="ss">모델이 공부할 때 <b>한 번도 못 본</b> 칠러 상태 800개를 보여 주고, 센서 값만으로 <b>정상인지 · 어떤 고장인지</b> 맞히게 했어요.</p>
+    <div class="sbody">
+      <div class="sleft">
+        <h3 class="st"><span class="sn">1</span>시험 문제 800개 <small>고장 종류마다 200개</small></h3>
+        <div class="spanels" id="tvSP"></div>
+        <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>틀림</span><span><i></i>아직</span></div>
+        <div class="swhy" id="tvSW"></div>
+      </div>
+      <div class="sright">
+        <h3 class="st"><span class="sn">2</span>실제 운전처럼 시간 순서대로 넣어 보면 <small>10분마다 한 번 기록 · 정상으로 2시간 돌다가 고장 시작</small></h3>
+        <div class="tlsc" id="tlSc"></div>
+        <div class="tlbox" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+        <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span>▼ 모델이 틀린 때</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
+        <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
+      </div>
+    </div>
+    <div class="sctl"><button class="tvbtn" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn" data-v="adv">자세히 보기 →</button></div>
+  </section>
+  <div class="tvtop">
+    <div class="tvhl"><div id="tvHl"></div><p id="tvHs"></p></div>
+    <div class="tvview" id="tvView" role="tablist" aria-label="보기 방식"><button data-v="simple" class="on">쉽게 보기</button><button data-v="adv">자세히 보기</button></div>
+  </div>
   <div class="col">
     <div class="tvc">
-      <h3>모델 시험 리플레이 <small id="tvSrc"></small></h3>
-      <p class="lead" id="tvLead"></p>
-      <div class="tvbig"><b id="tvN">0</b><span>/ 800 진단</span></div>
+      <h3>시험 진행 <small id="tvSrc" class="adv"></small></h3>
+      <div class="tvbig"><b id="tvN">0</b><span>/ 800 문제 풂</span></div>
       <div class="tvprog" id="tvProg" role="slider" tabindex="0" aria-label="재생 위치"><i></i></div>
       <div class="tvctl">
         <button class="tvplay" id="tvPlay" aria-label="재생"></button>
-        <div class="tvspd" id="tvSpd"><button data-s="1">×1</button><button data-s="4" class="on">×4</button><button data-s="20">×20</button></div>
-        <button class="tvbtn" id="tvEnd">끝까지</button>
+        <div class="tvspd" id="tvSpd"><button data-s="1">느리게</button><button data-s="4" class="on">보통</button><button data-s="20">빠르게</button></div>
+        <button class="tvbtn" id="tvEnd">한 번에 다 풀기</button>
       </div>
-      <label class="tvchk"><input type="checkbox" id="tvStop" checked> 틀린 샘플이 나오면 잠깐 멈춤</label>
+      <label class="tvchk"><input type="checkbox" id="tvStop" checked> 틀린 문제가 나오면 잠깐 멈추기</label>
     </div>
     <div class="tvc">
-      <h3>지금까지 결과</h3>
+      <h3>점수</h3>
       <div class="tvscore">
-        <div class="ok"><span>맞음</span><b id="tvOk">0</b></div>
-        <div class="x"><span>종류 틀림</span><b id="tvX">0</b></div>
-        <div class="w"><span>단계만 틀림</span><b id="tvW">0</b></div>
+        <div class="ok"><span>맞힘</span><b id="tvOk">0</b></div>
+        <div class="x"><span>고장을 잘못 짚음</span><b id="tvX">0</b></div>
+        <div class="w"><span>정도만 다름</span><b id="tvW">0</b></div>
       </div>
-      <div class="tvacc"><span>고장 종류 정확도</span><b id="tvA1">–</b><span>종류 + 단계 정확도</span><b id="tvA2">–</b></div>
+      <div class="tvacc adv"><span>고장 종류 정확도</span><b id="tvA1">–</b><span>종류 + 단계 정확도</span><b id="tvA2">–</b></div>
     </div>
-    <div class="tvc">
+    <div class="tvc simple-only">
+      <h3>모델이 헷갈린 것 <small>누르면 가운데에서 찾아 줘요</small></h3>
+      <div class="tvconf" id="tvConf"></div>
+    </div>
+    <div class="tvc adv">
       <h3>혼동 행렬 <small>칸을 누르면 격자에서 찾아 줌</small></h3>
       <div class="cm" id="tvCm"></div>
     </div>
   </div>
   <section class="tvgrid">
-    <div class="tvgh"><b>시험 샘플 800개</b>
+    <div class="tvgh"><b>시험 문제 800개</b>
       <div class="tvlg">
-        <span><i class="s" style="box-shadow:inset 0 0 0 1px var(--line2)"></i>아직 안 넣음</span>
-        <span><i class="s" style="background:color-mix(in srgb,var(--g500) 42%,transparent)"></i>맞음 (정답 종류 색)</span>
-        <span><i class="s" style="background:var(--danger)"></i>종류 틀림</span>
-        <span><i class="s" style="box-shadow:inset 0 0 0 2px var(--warn)"></i>단계만 틀림</span>
+        <span><i class="s" style="box-shadow:inset 0 0 0 1px var(--line2)"></i>아직 안 풂</span>
+        <span><i class="s" style="background:color-mix(in srgb,var(--g500) 42%,transparent)"></i>맞힘</span>
+        <span><i class="s" style="background:var(--danger)"></i>고장을 잘못 짚음</span>
+        <span><i class="s" style="box-shadow:inset 0 0 0 2px var(--warn)"></i>정도만 다름</span>
       </div>
     </div>
     <div class="tvwrap" id="tvWrap"></div>
-    <div class="tvgf"><span>한 칸 = 시험 샘플 하나 · 정답 고장 종류와 단계(SL)별로 묶음 · 들어가는 순서는 무작위</span><span id="tvFlt"></span></div>
+    <div class="tvgf"><span>네모 한 칸 = 문제 하나 · 실제 상태끼리 모아 놓았어요 · 문제는 섞인 순서로 나와요</span><span id="tvFlt"></span></div>
   </section>
   <div class="col r">
     <div class="tvc tvd" id="tvD"></div>
     <div class="tvc el">
-      <h3>틀린 샘플 <small id="tvEc"></small></h3>
-      <div class="tvctl"><button class="tvbtn" id="tvOnlyErr">틀린 것만 격자에 표시</button></div>
+      <h3>틀린 문제 <small id="tvEc"></small></h3>
+      <div class="tvctl"><button class="tvbtn" id="tvOnlyErr">틀린 것만 가운데에 표시</button></div>
       <div class="tverrs" id="tvErrs"></div>
     </div>
   </div>
@@ -1446,17 +1546,19 @@ function frame(now) {
 
 /* ================= 리플레이: 모델 시험 800개 =================
    dataset/test/test.csv 800행(고장 종류마다 200행)을 무작위 순서로 하나씩 모델에 넣는다.
-   데이터는 precompute_test.py 가 만든 test_replay.json (행마다 정답·판정·확률·센서값). */
+   데이터는 precompute_test.py 가 만든 test_replay.json (행마다 정답·판정·확률·센서값).
+   처음 보는 사람을 위해 '쉽게 보기'가 기본이고, 혼동 행렬·센서 비교는 '자세히 보기'에서만 보인다. */
 const TV = /*__REPLAY__*/;
 const TC = {
-  ko: ["정상", "응축기 유량 감소", "불응축 가스", "냉매 누설"],
+  ko: ["정상", "응축기 물 유량 감소", "불응축 가스", "냉매 누설"],
   sh: ["정상", "응축기 유량", "불응축 가스", "냉매 누설"],
   col: ["var(--g500)", "#FF7A3D", "#A98BFF", "#4FA6FF"],
 };
 const T = { pos: 0, playing: false, speed: 4, last: 0, acc: 0, hold: 0, sel: -1, pin: false, flt: null, cells: [], groups: [], rank: null, played: null, cur: null, errKey: null };
 const tvKind = (r) => (r.t[0] !== r.p[0] ? "x" : r.t[1] !== r.p[1] ? "w" : "ok");
-const tvName = (c, sl) => (c === 0 ? "정상" : `${TC.ko[c]} SL${sl}`);
-const tvShort = (c, sl) => (c === 0 ? "정상" : `${TC.sh[c]} SL${sl}`);
+const tvName = (c, sl) => (c === 0 ? "정상" : `${TC.ko[c]} ${sl}단계`);
+const tvShort = (c, sl) => (c === 0 ? "정상" : `${TC.sh[c]} ${sl}단계`);
+const KIND = { ok: "맞힘", x: "고장을 잘못 짚음", w: "고장 정도만 다름" };
 const pct = (v) => `${(v * 100).toFixed(v > 0.995 || v < 0.005 ? 0 : 1)}%`;
 const fKo = (k) => TV.featureKo[k].replace(/ \(.*\)$/, "");
 const fUnit = (k) => (TV.featureKo[k].match(/\(([^)]*)\)$/) || [, ""])[1];
@@ -1469,28 +1571,38 @@ function tvBuild() {
     const sls = [...new Set(rows.filter((r) => r.t[0] === c).map((r) => r.t[1]))].sort((a, b) => a - b);
     return { c, sls: sls.map((sl) => ({ sl, idx: rows.map((_, i) => i).filter((i) => rows[i].t[0] === c && rows[i].t[1] === sl).sort((a, b) => rows[a].id - rows[b].id) })) };
   });
-  $("#tvWrap").innerHTML = T.groups.map((g) => `<div class="tvblk"><h4><i style="background:${TC.col[g.c]}"></i>${TC.ko[g.c]} <small>${g.sls.reduce((s, x) => s + x.idx.length, 0)}개</small></h4>` +
-    g.sls.map((s) => `<div class="tvrow"><span class="sl">${g.c ? "SL" + s.sl : ""}</span><div class="cells" style="--c:${TC.col[g.c]}">${s.idx.map((i) => `<i data-i="${i}"></i>`).join("")}</div><span class="er" data-g="${g.c}:${s.sl}"></span></div>`).join("") + "</div>").join("");
+  $("#tvWrap").innerHTML = T.groups.map((g) => `<div class="tvblk"><h4><i style="background:${TC.col[g.c]}"></i>${TC.ko[g.c]} <small>${g.sls.reduce((s, x) => s + x.idx.length, 0)}문제${g.c ? ` · ${g.sls.length}단계까지 (숫자가 클수록 심한 고장)` : ""}</small></h4>` +
+    g.sls.map((s) => `<div class="tvrow"><span class="sl">${g.c ? s.sl + "단계" : ""}</span><div class="cells" style="--c:${TC.col[g.c]}">${s.idx.map((i) => `<i data-i="${i}"></i>`).join("")}</div><span class="er" data-g="${g.c}:${s.sl}"></span></div>`).join("") + "</div>").join("");
   $("#tvWrap").querySelectorAll("i[data-i]").forEach((el) => (T.cells[+el.dataset.i] = el));
   $("#tvWrap").addEventListener("animationend", (e) => e.target.classList.remove("new"));
   $("#tvWrap").addEventListener("click", (e) => { const el = e.target.closest("i[data-i]"); if (el) { T.pin = true; tvSelect(+el.dataset.i); } });
-  // 혼동 행렬 (행 = 정답, 열 = 모델)
-  $("#tvCm").innerHTML = `<span></span>${TC.sh.map((n) => `<span class="hd">모델<br>${n}</span>`).join("")}` +
+  // 혼동 행렬 (자세히 보기): 행 = 정답, 열 = 모델
+  $("#tvCm").innerHTML = `<span></span>${TC.sh.map((n) => `<span class="hd">모델 답<br>${n}</span>`).join("")}` +
     [0, 1, 2, 3].map((t) => `<span class="rh"><i style="background:${TC.col[t]}"></i>${TC.sh[t]}</span>${[0, 1, 2, 3].map((p) => `<button data-t="${t}" data-p="${p}" class="${t === p ? "d" : ""}">0</button>`).join("")}`).join("") +
-    `<span class="ax">행 = 정답 · 열 = 모델이 고른 종류 · 대각선이 맞힌 것</span>`;
+    `<span class="ax">가로줄 = 정답 · 세로줄 = 모델 답 · 대각선이 맞힌 것</span>`;
   $("#tvCm").querySelectorAll("button").forEach((b) => (b.onclick = () => {
-    const f = { t: +b.dataset.t, p: +b.dataset.p };
-    tvFilter(T.flt && T.flt.t === f.t && T.flt.p === f.p ? null : f);
+    const t = +b.dataset.t, p = +b.dataset.p;
+    tvFilter({ key: `cm${t}${p}`, label: `정답 ${TC.sh[t]} → 모델 ${TC.sh[p]}`, test: (r) => r.t[0] === t && r.p[0] === p });
   }));
+  $("#tvConf").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (b) tvFilter(T.confF[b.dataset.k]); });
   $("#tvErrs").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { T.pin = true; tvSelect(+b.dataset.i); } });
-  $("#tvOnlyErr").onclick = () => tvFilter(T.flt === "err" ? null : "err");
+  $("#tvOnlyErr").onclick = () => tvFilter({ key: "err", label: "틀린 문제만", test: (r) => tvKind(r) !== "ok" });
+  document.querySelectorAll("#tv button[data-v]").forEach((b) => (b.onclick = () => {
+    const simple = b.dataset.v === "simple";
+    document.querySelectorAll("#tvView button").forEach((x) => x.classList.toggle("on", (x.dataset.v === "simple") === simple));
+    $("#tv").classList.toggle("simple", simple);
+    requestAnimationFrame(tvFit); tvShow(T.sel);
+  }));
+  $("#tvSAgain").onclick = () => { tvRestart(); TLS.auto = false; TLS.playing = false; };
+  // 단순 화면: 고장 종류마다 점 200개
+  $("#tvSP").innerHTML = T.groups.map((g) => `<div class="spanel"><h4>${TC.ko[g.c]}</h4><div class="sgrid">${g.sls.flatMap((s) => s.idx).map((i) => `<i data-i="${i}"></i>`).join("")}</div><div class="sc" data-c="${g.c}"></div></div>`).join("");
+  T.sdots = []; $("#tvSP").querySelectorAll("i[data-i]").forEach((el) => { const i = +el.dataset.i, r = TV.rows[i]; T.sdots[i] = el; el.title = `실제: ${tvName(...r.t)}\n모델: ${tvName(...r.p)}`; });
   $("#tvSrc").textContent = TV.source.split("/").pop();
-  $("#tvLead").innerHTML = `학습 ${TV.trainRows.toLocaleString()}개와 겹치지 않게 떼어 둔 <b>시험 데이터 ${TV.rows.length}개</b>(종류마다 200개)를 랜덤포레스트에 하나씩 넣습니다. 모델은 <b>센서 ${TV.features.length}개</b>만 보고 고장 종류와 단계를 고릅니다.`;
   tvSeek(0);
 }
 // 격자 칸 크기: 가운데 칸 높이에 800칸이 스크롤 없이 들어가는 가장 큰 크기
 function tvFit() {
-  const wrap = $("#tvWrap"), W = wrap.clientWidth - 34 - 44 - 12 - 6, H = wrap.clientHeight - 6;
+  const wrap = $("#tvWrap"), W = wrap.clientWidth - 44 - 44 - 12 - 6, H = wrap.clientHeight - 6;
   if (W <= 0 || H <= 0) return;
   const rowsAt = (cols) => T.groups.map((g) => g.sls.reduce((s, x) => s + Math.ceil(x.idx.length / cols), 0));
   const nSl = T.groups.reduce((s, g) => s + g.sls.length, 0);
@@ -1508,6 +1620,27 @@ function tvMark(i, anim) {
   const el = T.cells[i], p = !!T.played[i], k = tvKind(TV.rows[i]);
   el.classList.toggle("p", p); el.classList.toggle("x", p && k === "x"); el.classList.toggle("w", p && k === "w");
   if (anim) { el.classList.remove("new"); void el.offsetWidth; el.classList.add("new"); }
+  const d = T.sdots && T.sdots[i]; if (d) { d.classList.toggle("ok", p && k === "ok"); d.classList.toggle("ng", p && k !== "ok"); }
+}
+const tvSimple = () => $("#tv").classList.contains("simple");
+// 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수, 틀린 이유 몇 줄
+function tvSimpleText(n, ok, errs) {
+  const N = TV.rows.length, done = n >= N;
+  $("#tvSH").innerHTML = !n ? "모델이 시험을 보는 중이에요…" : `${done ? "" : "지금까지 "}${n}문제 중 <em>${ok}문제</em>를 맞혔어요 <em>(${Math.round((ok / n) * 1000) / 10}%)</em>`;
+  $("#tvSP").querySelectorAll(".sc").forEach((e) => {
+    const c = +e.dataset.c; let m = 0, w = 0;
+    TV.rows.forEach((r, i) => { if (T.played[i] && r.t[0] === c) { m++; if (tvKind(r) !== "ok") w++; } });
+    e.innerHTML = m ? `<b>${m - w}</b> / ${m} 맞힘${w ? ` · <span class="ng">${w}개 틀림</span>` : ""}` : "&nbsp;";
+  });
+  if (!errs.length) { $("#tvSW").innerHTML = n ? "아직 틀린 문제가 없어요." : ""; return; }
+  const rs = errs.map((i) => TV.rows[i]), out = [];
+  const miss = rs.filter((r) => r.t[0] && !r.p[0]), alarm = rs.filter((r) => !r.t[0] && r.p[0]), sev = rs.filter((r) => tvKind(r) === "w"), other = rs.filter((r) => tvKind(r) === "x" && r.t[0] && r.p[0]);
+  const names = (a) => [...new Set(a.map((r) => TC.ko[r.t[0]]))].join(", ");
+  if (miss.length) out.push(`<b>${names(miss)}</b> 고장 <b>${miss.length}개</b>를 정상으로 봤어요${miss.every((r) => r.t[1] === 1) ? " — 고장이 막 시작된 아주 약한 상태라 정상과 거의 같았어요." : "."}`);
+  if (alarm.length) out.push(`정상 <b>${alarm.length}개</b>를 고장으로 잘못 봤어요.`);
+  if (other.length) out.push(`<b>${other.length}개</b>는 다른 고장으로 봤어요.`);
+  if (sev.length) out.push(`<b>${sev.length}개</b>는 고장 종류는 맞혔지만, 얼마나 심한지를 ${sev.every((r) => Math.abs(r.t[1] - r.p[1]) === 1) ? "한 단계" : ""} 다르게 봤어요.`);
+  $("#tvSW").innerHTML = `<b>틀린 ${errs.length}문제는?</b><ul>${out.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 }
 function tvSetCur() {
   if (T.cur) T.cur.classList.remove("cur");
@@ -1520,38 +1653,54 @@ function tvSelect(i) {
   tvShow(i);
   document.querySelectorAll("#tvErrs button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
 }
-// 한 샘플 자세히: 정답 vs 모델, 확률, 정상 대비 센서
+// 한 문제를 쉬운 말로 설명한다
 function tvWhy(r, k, dev) {
   const [t, ts] = r.t, [p, ps] = r.p, pr = r.pr;
-  const top = dev[0], topTxt = top ? `가장 많이 벗어난 센서도 ${fKo(top.k)} ${top.d > 0 ? "+" : ""}${top.d.toFixed(2)} ${fUnit(top.k)}(평소 흔들림의 ${Math.abs(top.z).toFixed(1)}배)뿐입니다.` : "";
-  if (k === "ok") return `모델이 <b>${tvName(p, ps)}</b>로 맞혔습니다. 종류 확률 ${pct(pr[p])}.`;
-  if (k === "x" && p === 0) return `정답은 <b>${tvName(t, ts)}</b>인데 모델은 <b>정상</b>으로 봤습니다 — <b>고장을 놓친</b> 경우입니다. ${ts === 1 ? "가장 약한 단계(SL1)라 " : ""}센서가 정상과 거의 같아 정상 ${pct(pr[0])} 대 ${TC.sh[t]} ${pct(pr[t])}로 ${pr[0] - pr[t] < 0.15 ? "아슬아슬하게 갈렸습니다" : "정상 쪽으로 기울었습니다"}.${top && Math.abs(top.z) < 3 ? " " + topTxt : ""}`;
-  if (k === "x" && t === 0) return `정상 샘플인데 모델은 <b>${tvName(p, ps)}</b>로 봤습니다 — 고장이 없는데 <b>경보를 낸</b> 경우입니다. ${TC.sh[p]} ${pct(pr[p])} 대 정상 ${pct(pr[0])}.${top ? ` 정상 운전점과 비교하면 ${fKo(top.k)}이(가) ${top.d > 0 ? "+" : ""}${top.d.toFixed(2)} ${fUnit(top.k)} 벗어나 있었습니다.` : ""}`;
-  if (k === "x") return `정답은 <b>${tvName(t, ts)}</b>인데 모델은 <b>${tvName(p, ps)}</b>로 봤습니다. ${TC.sh[p]} ${pct(pr[p])} 대 ${TC.sh[t]} ${pct(pr[t])}.`;
-  const sp = Object.fromEntries(r.sp), gap = Math.abs(ps - ts);
-  return `고장 종류(<b>${TC.ko[t]}</b>)는 맞혔지만 단계를 <b>SL${ts}</b>이 아니라 <b>SL${ps}</b>로 실제보다 ${ps > ts ? "높게" : "낮게"} 봤습니다. ${gap === 1 ? "바로 옆 단계라 경계에서 헷갈린 경우입니다. " : ""}SL${ps} ${pct(sp[ps] || 0)} · SL${ts} ${pct(sp[ts] || 0)}.`;
+  if (k === "ok") return `모델이 <b>${tvName(p, ps)}</b>(이)라고 맞혔어요. ${pr[p] > 0.9 ? "거의 확신했어요" : "꽤 확신했어요"} (${pct(pr[p])}).`;
+  if (k === "x" && p === 0) {
+    const close = pr[0] - pr[t] < 0.15;
+    return `실제로는 <b>${tvName(t, ts)}</b> 고장인데, 모델은 <b>정상</b>이라고 했어요. 즉 <b>고장을 놓쳤어요</b>. ${ts === 1 ? "고장이 가장 약한 1단계라 " : ""}센서 값이 정상일 때와 거의 비슷했어요. 모델도 ${close ? "<b>반반에 가깝게</b> 고민했어요" : "정상 쪽으로 기울었어요"} (정상 ${pct(pr[0])} · ${TC.sh[t]} ${pct(pr[t])}).`;
+  }
+  if (k === "x" && t === 0) return `실제로는 <b>정상</b>인데, 모델은 <b>${tvName(p, ps)}</b> 고장이라고 했어요. 즉 <b>괜한 경보</b>를 울렸어요. ${TC.sh[p]} ${pct(pr[p])} · 정상 ${pct(pr[0])}.`;
+  if (k === "x") return `실제로는 <b>${tvName(t, ts)}</b>인데, 모델은 <b>${tvName(p, ps)}</b>(이)라고 했어요.`;
+  const sp = Object.fromEntries(r.sp);
+  return `고장 종류(<b>${TC.ko[t]}</b>)는 맞혔지만, 얼마나 심한지를 <b>${ts}단계</b>가 아니라 <b>${ps}단계</b>로 봤어요. ${Math.abs(ps - ts) === 1 ? "바로 옆 단계라 헷갈리기 쉬운 경우예요." : ""}<span class="adv"> (${ps}단계 ${pct(sp[ps] || 0)} · ${ts}단계 ${pct(sp[ts] || 0)})</span>`;
 }
 function tvShow(i) {
   const box = $("#tvD");
-  if (i < 0) { box.innerHTML = `<h3>샘플 자세히</h3><p class="lead">▶ 를 누르면 모델이 지금 진단하는 샘플이 여기에 나옵니다. 가운데 격자나 아래 틀린 샘플 목록을 눌러도 됩니다.</p>`; return; }
+  if (i < 0) { box.innerHTML = `<h3>문제 하나 자세히</h3><p class="lead">▶ 를 누르면 모델이 지금 풀고 있는 문제가 여기에 나와요. 가운데 칸이나 아래 '틀린 문제'를 눌러도 돼요.</p>`; return; }
   const r = TV.rows[i], k = tvKind(r), played = !!T.played[i];
   const nm = TV.normals[r.op], dev = r.s.map((v, j) => ({ k: j, d: v - nm[j], z: (v - nm[j]) / (TV.spread[j] || 1) })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 6);
-  const verd = { ok: "✓ 맞음", x: "✕ 종류 틀림", w: "● 단계만 틀림" }[k];
+  const verd = { ok: "✓ 맞힘", x: "✕ 잘못 짚음", w: "● 정도만 다름" }[k];
   const bar = (label, v, col, tr) => `<div class="bar"><span class="${tr ? "tr" : ""}">${label}</span><div class="bg"><i style="width:${(v * 100).toFixed(1)}%;background:${col}"></i></div><b>${pct(v)}</b></div>`;
   const sp = [...r.sp].sort((a, b) => a[0] - b[0]);
   const zc = (z) => (Math.abs(z) < 2 ? "var(--ink3)" : Math.abs(z) < 4 ? "var(--warn)" : "var(--danger)");
-  box.innerHTML = `<div class="who"><b>샘플 #${r.id}</b><span>${played ? `${T.rank[i] + 1}번째로 넣음` : "아직 넣지 않음"}</span><span class="verd ${k}">${verd}</span></div>
-    <dl class="tvcmp"><dt>정답</dt><dd><i style="background:${TC.col[r.t[0]]}"></i>${tvName(...r.t)}</dd><dt>모델</dt><dd class="${k === "ok" ? "" : "bad"}"><i style="background:${TC.col[r.p[0]]}"></i>${tvName(...r.p)}</dd></dl>
+  box.innerHTML = `<div class="who"><b>문제 #${r.id}</b><span>${played ? `${T.rank[i] + 1}번째로 푼 문제` : "아직 안 푼 문제"}</span><span class="verd ${k}">${verd}</span></div>
+    <dl class="tvcmp"><dt>실제 상태</dt><dd><i style="background:${TC.col[r.t[0]]}"></i>${tvName(...r.t)}</dd><dt>모델의 답</dt><dd class="${k === "ok" ? "" : "bad"}"><i style="background:${TC.col[r.p[0]]}"></i>${tvName(...r.p)}</dd></dl>
     <div class="why ${k}">${tvWhy(r, k, dev)}</div>
-    <div class="bars"><span class="t">모델이 본 고장 종류 확률</span>${[0, 1, 2, 3].map((c) => bar(TC.sh[c], r.pr[c], TC.col[c], c === r.t[0])).join("")}</div>
-    ${r.p[0] ? `<div class="bars"><span class="t">단계 확률 (${TC.sh[r.p[0]]} 안에서)</span>${sp.map(([sl, v]) => bar("SL" + sl, v, TC.col[r.p[0]], r.t[0] === r.p[0] && sl === r.t[1])).join("")}</div>` : ""}
-    <div class="bars"><span class="t">정상 운전과 가장 다른 센서 6개 (막대 = 평소 흔들림의 몇 배)</span>${dev.map((x) => `<div class="dev"><span title="${TV.featureKo[x.k]}">${fKo(x.k)}</span><div class="ax"><i style="${x.z >= 0 ? "left:50%" : "right:50%"};width:${(Math.min(8, Math.abs(x.z)) / 8) * 50}%;background:${zc(x.z)}"></i></div><b>${x.d > 0 ? "+" : ""}${x.d.toFixed(2)} ${fUnit(x.k)}</b></div>`).join("")}</div>`;
+    <div class="bars"><span class="t">모델이 생각한 가능성 (합치면 100%)</span>${[0, 1, 2, 3].map((c) => bar(TC.sh[c], r.pr[c], TC.col[c], c === r.t[0])).join("")}</div>
+    ${r.p[0] ? `<div class="bars adv"><span class="t">고장 단계 가능성 (${TC.sh[r.p[0]]} 안에서)</span>${sp.map(([sl, v]) => bar(sl + "단계", v, TC.col[r.p[0]], r.t[0] === r.p[0] && sl === r.t[1])).join("")}</div>` : ""}
+    <div class="bars adv"><span class="t">정상 운전과 가장 다른 센서 6개 (막대 = 평소 흔들림의 몇 배)</span>${dev.map((x) => `<div class="dev"><span title="${TV.featureKo[x.k]}">${fKo(x.k)}</span><div class="ax"><i style="${x.z >= 0 ? "left:50%" : "right:50%"};width:${(Math.min(8, Math.abs(x.z)) / 8) * 50}%;background:${zc(x.z)}"></i></div><b>${x.d > 0 ? "+" : ""}${x.d.toFixed(2)} ${fUnit(x.k)}</b></div>`).join("")}</div>`;
 }
 function tvFilter(f) {
+  if (f && T.flt && T.flt.key === f.key) f = null; // 같은 것을 다시 누르면 지움
   T.flt = f;
-  document.querySelectorAll("#tvCm button").forEach((b) => b.classList.toggle("on", !!f && f !== "err" && +b.dataset.t === f.t && +b.dataset.p === f.p));
-  $("#tvOnlyErr").classList.toggle("on", f === "err");
+  document.querySelectorAll("#tvCm button").forEach((b) => b.classList.toggle("on", !!f && f.key === `cm${b.dataset.t}${b.dataset.p}`));
+  document.querySelectorAll("#tvConf button").forEach((b) => b.classList.toggle("on", !!f && f.key === b.dataset.k));
+  $("#tvOnlyErr").classList.toggle("on", !!f && f.key === "err");
   tvRefresh();
+}
+// 헤드라인 문장: 지금까지 몇 문제를 맞혔는지, 틀린 것은 어떤 종류인지
+function tvHeadline(n, ok, errs) {
+  const hl = $("#tvHl"), hs = $("#tvHs");
+  if (!n) { hl.innerHTML = `모델이 <b>처음 보는 칠러 상태 ${TV.rows.length}개</b>로 시험을 봐요`; hs.textContent = `센서 값만 보고 '정상인지, 어떤 고장인지, 얼마나 심한지'를 맞히는 시험이에요. ▶를 누르면 한 문제씩 풀어요.`; return; }
+  const done = n >= TV.rows.length;
+  hl.innerHTML = `${done ? "" : "지금까지 "}<b>${n}문제 중 ${ok}문제</b>를 맞혔어요 <em>${((ok / n) * 100).toFixed(1)}%</em>`;
+  if (!errs.length) { hs.textContent = "아직 틀린 문제가 없어요."; return; }
+  const cls = [...new Set(errs.map((i) => TV.rows[i]).map((r) => (r.t[0] || r.p[0])))];
+  const miss = errs.filter((i) => TV.rows[i].p[0] === 0 && TV.rows[i].t[0] !== 0).length, w = errs.filter((i) => tvKind(TV.rows[i]) === "w").length;
+  hs.innerHTML = `틀린 ${errs.length}문제는 ${cls.length === 1 ? `모두 <b>${TC.ko[cls[0]]}</b> 고장과 관련돼요` : `${cls.map((c) => TC.sh[c]).join(" · ")} 쪽이에요`}.` +
+    [w ? ` ${w}개는 고장 종류는 맞혔지만 <b>심한 정도(단계)</b>만 다르게 봤어요.` : "", miss ? ` ${miss}개는 고장이 약해서 <b>정상으로 놓쳤어요</b>.` : "", errs.length - w - miss ? ` ${errs.length - w - miss}개는 정상인데 <b>괜한 경보</b>를 울렸어요.` : ""].join("");
 }
 function tvRefresh() {
   const rows = TV.rows, n = T.pos, cm = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), ge = {}, errs = [];
@@ -1576,20 +1725,33 @@ function tvRefresh() {
   document.querySelectorAll("#tvWrap .er").forEach((s) => { const g = ge[s.dataset.g]; s.textContent = g ? `틀림 ${g.x + g.w}` : ""; s.classList.toggle("w", !!g && !g.x); });
   errs.sort((a, b) => T.rank[a] - T.rank[b]);
   const key = errs.join(",");
+  tvHeadline(n, ok, errs); tvSimpleText(n, ok, errs);
   if (key !== T.errKey) {
     T.errKey = key;
-    $("#tvEc").textContent = n ? `${errs.length}개 / 지금까지 ${n}개` : "";
-    $("#tvErrs").innerHTML = errs.length ? errs.map((i) => { const r = rows[i], k = tvKind(r); return `<button data-i="${i}" class="${i === T.sel ? "on" : ""}"><i class="${k}">${k === "x" ? "✕" : "●"}</i><em>#${r.id}</em><span>${tvShort(...r.t)} → ${tvShort(...r.p)}</span></button>`; }).join("") : `<span class="none">${n ? "아직 없음" : "재생하면 틀린 샘플이 여기에 모입니다."}</span>`;
+    $("#tvEc").textContent = n ? `${errs.length}개` : "";
+    $("#tvErrs").innerHTML = errs.length ? errs.map((i) => { const r = rows[i], k = tvKind(r); return `<button data-i="${i}" class="${i === T.sel ? "on" : ""}"><i class="${k}">${k === "x" ? "✕" : "●"}</i><em>#${r.id}</em><span>${tvShort(...r.t)} → ${tvShort(...r.p)}</span></button>`; }).join("") : `<span class="none">${n ? "아직 없어요" : "재생하면 틀린 문제가 여기에 모여요."}</span>`;
     $("#tvProg").querySelectorAll("em").forEach((e) => e.remove());
     errs.forEach((i) => { const e = document.createElement("em"); e.className = tvKind(rows[i]); e.style.left = ((T.rank[i] + 0.5) / rows.length) * 100 + "%"; $("#tvProg").appendChild(e); });
+    // 모델이 헷갈린 것 (쉽게 보기): 혼동 행렬 대신 문장으로
+    const grp = {};
+    errs.forEach((i) => { const r = rows[i], k = tvKind(r), gk = k === "w" ? `w${r.t[0]}` : `x${r.t[0]}${r.p[0]}`; (grp[gk] ||= { k, t: r.t[0], p: r.p[0], n: 0 }).n++; });
+    T.confF = {};
+    $("#tvConf").innerHTML = Object.entries(grp).sort((a, b) => b[1].n - a[1].n).map(([gk, g]) => {
+      const txt = g.k === "w" ? `<b>${TC.sh[g.t]}</b> 고장 <b>${g.n}개</b> — 종류는 맞혔지만 <b>심한 정도</b>를 다르게 봄`
+        : g.p === 0 ? `<b>${TC.sh[g.t]}</b> 고장 <b>${g.n}개</b>를 <b>정상</b>으로 봄 (고장을 놓침)`
+        : g.t === 0 ? `<b>정상 ${g.n}개</b>를 <b>${TC.sh[g.p]}</b> 고장으로 봄 (괜한 경보)`
+        : `<b>${TC.sh[g.t]} ${g.n}개</b>를 <b>${TC.sh[g.p]}</b>(으)로 봄`;
+      T.confF[gk] = { key: gk, label: txt.replace(/<[^>]+>/g, ""), test: (r) => (g.k === "w" ? tvKind(r) === "w" && r.t[0] === g.t : tvKind(r) === "x" && r.t[0] === g.t && r.p[0] === g.p) };
+      return `<button data-k="${gk}" class="${T.flt && T.flt.key === gk ? "on" : ""}"><i class="${g.k}">${g.k === "x" ? "✕" : "●"}</i><span>${txt}</span></button>`;
+    }).join("") || `<span class="none">${n ? "아직 헷갈린 것이 없어요" : "재생하면 여기에 정리돼요."}</span>`;
   }
-  // 필터: 혼동 행렬 칸 또는 '틀린 것만'
+  // 걸러 보기: 헷갈린 것 · 혼동 행렬 칸 · '틀린 것만'
   const f = T.flt, wrap = $("#tvWrap");
   wrap.classList.toggle("flt", !!f);
   if (f) {
     let hits = 0;
-    rows.forEach((r, i) => { const h = !!T.played[i] && (f === "err" ? tvKind(r) !== "ok" : r.t[0] === f.t && r.p[0] === f.p); T.cells[i].classList.toggle("hit", h); hits += h; });
-    $("#tvFlt").innerHTML = `${f === "err" ? "틀린 것만" : `정답 ${TC.sh[f.t]} → 모델 ${TC.sh[f.p]}`} · ${hits}개 <button class="tvbtn" id="tvFltX">필터 지우기</button>`;
+    rows.forEach((r, i) => { const h = !!T.played[i] && f.test(r); T.cells[i].classList.toggle("hit", h); hits += h; });
+    $("#tvFlt").innerHTML = `${f.label} · ${hits}개 <button class="tvbtn" id="tvFltX">전체 다시 보기</button>`;
     $("#tvFltX").onclick = () => tvFilter(null);
   } else $("#tvFlt").textContent = "";
   $("#tvPlay").classList.toggle("on", T.playing); $("#tvPlay").setAttribute("aria-label", T.playing ? "일시정지" : "재생");
@@ -1604,15 +1766,15 @@ function tvSeek(pos) {
   if (!T.pin) tvSelect(pos ? TV.order[pos - 1] : -1); else tvShow(T.sel);
   tvRefresh();
 }
-// n개를 더 넣는다. 재생 중 틀린 샘플이 나오면 (선택 시) 잠깐 멈추고 그 샘플을 보여 준다.
+// n개를 더 푼다. 재생 중 틀린 문제가 나오면 (선택 시) 잠깐 멈추고 그 문제를 보여 준다.
 function tvAdvance(n, playing) {
   for (let k = 0; k < n && T.pos < TV.rows.length; k++) {
     const i = TV.order[T.pos++]; T.played[i] = 1; tvMark(i, true);
     const kd = tvKind(TV.rows[i]);
-    if (kd !== "ok" && playing && $("#tvStop").checked) {
-      T.hold = 1800 / Math.sqrt(T.speed); T.acc = 0;
+    if (kd !== "ok" && playing && !tvSimple() && $("#tvStop").checked) {
+      T.hold = 2200 / Math.sqrt(T.speed); T.acc = 0;
       const r = TV.rows[i];
-      toast(`<b>${kd === "x" ? "종류 틀림" : "단계 틀림"}</b> · #${r.id} 정답 ${tvShort(...r.t)} → 모델 ${tvShort(...r.p)}`);
+      toast(`<b>틀렸어요 · ${KIND[kd]}</b> — 실제 ${tvShort(...r.t)}, 모델 답 ${tvShort(...r.p)}`);
       if (!T.pin) { tvSetCur(); tvSelect(i); }
       break;
     }
@@ -1626,14 +1788,15 @@ function tvToggle() {
   T.playing = !T.playing; T.pin = false; T.hold = 0; T.last = performance.now(); T.acc = 0; tvRefresh();
 }
 function tvRestart() { T.pin = false; T.hold = 0; tvFilter(null); tvSeek(0); T.playing = true; T.last = performance.now(); T.acc = 0; tvRefresh(); }
-// ×1 = 1초에 8개 (800개 100초), ×4 = 25초, ×20 = 5초. 탭이 가려져도 멈추지 않도록 타이머로 돈다.
+const tvErrN = () => (T.errKey ? T.errKey.split(",").length : 0);
+// 느리게 = 1초에 8문제 (800문제 100초), 보통 = 25초, 빠르게 = 5초. 탭이 가려져도 멈추지 않도록 타이머로 돈다.
 setInterval(() => {
   if (S.mode !== "replay" || !T.playing) return;
   const now = performance.now(), dt = now - T.last; T.last = now;
   if (T.hold > 0) { T.hold -= dt; if (T.hold <= 0 && !T.pin && T.pos) tvSelect(TV.order[T.pos - 1]); return; }
-  T.acc += dt; const step = 125 / T.speed, n = Math.floor(T.acc / step); if (!n) return; T.acc -= n * step;
+  T.acc += dt; const step = 125 / (tvSimple() ? 10 : T.speed), n = Math.floor(T.acc / step); if (!n) return; T.acc -= n * step;
   tvAdvance(n, true);
-  if (T.pos >= TV.rows.length) { T.playing = false; tvRefresh(); toast(`<b>800개 진단 끝</b> · 고장 종류 ${$("#tvA1").textContent.split(" ")[0]} · 틀린 샘플 ${T.errKey ? T.errKey.split(",").length : 0}개`); }
+  if (T.pos >= TV.rows.length) { T.playing = false; tvRefresh(); if (!tvSimple()) toast(`<b>시험 끝</b> · ${TV.rows.length}문제 중 ${TV.rows.length - tvErrN()}문제 맞힘`); }
 }, 40);
 function setMode(m) {
   if (m === S.mode) return;
@@ -1645,7 +1808,7 @@ function setMode(m) {
 }
 document.querySelectorAll("#modeSw button").forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
 $("#tvPlay").onclick = tvToggle;
-$("#tvEnd").onclick = () => { T.playing = false; T.hold = 0; tvSeek(TV.rows.length); toast(`<b>800개 모두 진단</b> · 틀린 샘플 ${T.errKey ? T.errKey.split(",").length : 0}개`); };
+$("#tvEnd").onclick = () => { T.playing = false; T.hold = 0; tvSeek(TV.rows.length); toast(`<b>${TV.rows.length}문제 모두 풀었어요</b> · 틀린 문제 ${tvErrN()}개`); };
 document.querySelectorAll("#tvSpd button").forEach((b) => (b.onclick = () => { T.speed = +b.dataset.s; document.querySelectorAll("#tvSpd button").forEach((x) => x.classList.toggle("on", x === b)); }));
 (() => {
   const pg = $("#tvProg"); let down = false;
@@ -1656,6 +1819,100 @@ document.querySelectorAll("#tvSpd button").forEach((b) => (b.onclick = () => { T
 })();
 if (TV) tvBuild(); else $("#modeSw").style.display = "none";
 addEventListener("resize", () => { if (S.mode === "replay") tvFit(); });
+
+/* ----- 쉬운 화면 2: 시간 순서 타임라인 (timeline-standalone.html 을 옮겨 옴) -----
+   replay_data/test_timeseries_score.csv 를 precompute_replay.py 로 만든 replay.json.
+   고장마다 '정상 2시간 + 고장 구간'을 한 장면으로, 위 두 줄 = 실제 상태·모델 판정, ▼ = 모델이 틀린 때,
+   아래 = 모델 판정 기준으로 쌓인 추가 전기요금 (선 = 중간값, 띠 = 최소~최대). */
+const RPD = /*__TIMELINE__*/;
+const TLS = { sc: 0, i: 0, playing: false, last: 0, acc: 0, scen: [], cum: [], geo: null, PL: 62, PR: 12 };
+const tlCss = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tlLab = (l, sl) => (l === "NORMAL" ? "정상" : `${TC.sh[["NORMAL", "CONDENSER_FLOW", "NON_CONDENSABLES", "REFRIGERANT_LEAK"].indexOf(l)] || l} ${sl}단계`);
+const tlCol = (l, sl) => { if (l === "NORMAL" || !FAULTS[l]) return tlCss("--g500"); const m = FAULTS[l].max; return tlCss(sl >= m ? "--danger" : sl === 1 ? "--caution" : "--warn"); };
+const tlHM = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+function tlBuild() {
+  RPD.rows.forEach((r) => { const m = r.t.match(/(\d+)-(\d+)-(\d+)[ T](\d+):(\d+)/); r.time = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]); });
+  const runs = [];
+  RPD.rows.forEach((r, i) => { const l = r.truth[0]; if (l === "NORMAL") return; const u = runs[runs.length - 1]; if (u && u.label === l && u.end === i - 1) u.end = i; else runs.push({ label: l, start: i, end: i }); });
+  TLS.scen = runs.map((u) => { const a = Math.max(0, u.start - 12); return { label: u.label, list: Array.from({ length: u.end - a + 1 }, (_, k) => a + k) }; });
+  const col = { CONDENSER_FLOW: TC.col[1], NON_CONDENSABLES: TC.col[2], REFRIGERANT_LEAK: TC.col[3] };
+  $("#tlSc").innerHTML = TLS.scen.map((c, k) => `<button data-k="${k}"><i style="background:${col[c.label]}"></i>${TC.ko[["NORMAL", "CONDENSER_FLOW", "NON_CONDENSABLES", "REFRIGERANT_LEAK"].indexOf(c.label)]}</button>`).join("");
+  $("#tlSc").querySelectorAll("button").forEach((b) => (b.onclick = () => tlUse(+b.dataset.k, true)));
+  const box = $("#tlBox"); let down = false;
+  const go = (e) => { const b = box.getBoundingClientRect(); TLS.playing = false; tlSeek(Math.round(((e.clientX - b.left - TLS.PL) / (b.width - TLS.PL - TLS.PR)) * (TLS.list.length - 1))); };
+  box.addEventListener("pointerdown", (e) => { down = true; box.setPointerCapture(e.pointerId); go(e); });
+  box.addEventListener("pointermove", (e) => { if (down) go(e); });
+  box.addEventListener("pointerup", () => (down = false));
+  box.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); TLS.playing = false; tlSeek(TLS.i + (e.key === "ArrowRight" ? 1 : -1)); } });
+  $("#tlPlay").onclick = () => { if (TLS.i >= TLS.list.length - 1) tlSeek(0); TLS.playing = !TLS.playing; TLS.last = performance.now(); TLS.acc = 0; tlRender(); };
+  new ResizeObserver(() => tlDraw()).observe(box);
+  tlUse(0, false);
+}
+// 행마다 추가 요금(모델 판정 기준)을 쌓는다: 행 간격(10분) × 그 시각 단가
+function tlUse(k, play) {
+  TLS.sc = k; TLS.list = TLS.scen[k].list;
+  let lo = 0, hi = 0; TLS.cum = [];
+  TLS.list.forEach((ri, i) => {
+    const r = RPD.rows[ri], nx = RPD.rows[TLS.list[i + 1]], next = nx ? nx.time : new Date(r.time.getTime() + 600000);
+    const hours = Math.min(1, Math.max(0, (next - r.time) / 3600000)), [lab, sl] = r.pred;
+    if (lab !== "NORMAL" && D.fault_table[lab] && D.fault_table[lab][String(sl)]) {
+      const [pct, klo, khi0] = D.fault_table[lab][String(sl)], khi = khi0 == null ? Math.round(pct * D.high_load_normal_kw) / 100 : khi0;
+      const price = D.price[seasonOf(r.time)][BAND[bandsOf(r.time)[r.time.getHours()]]];
+      lo += klo * price * hours; hi += khi * price * hours;
+    }
+    TLS.cum.push([lo, hi]);
+  });
+  document.querySelectorAll("#tlSc button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
+  const rows = TLS.list.map((ri) => RPD.rows[ri]), bad = rows.filter((r) => !r.ok), early = bad.filter((r) => r.truth[0] === "NORMAL" || r.truth[1] === 1).length;
+  $("#tlSum").innerHTML = `이 장면의 기록 <b>${rows.length}개</b> 중 모델이 <b>${rows.length - bad.length}개</b>를 맞혔어요.` + (bad.length ? ` 틀린 ${bad.length}개 중 <b>${early}개</b>는 고장이 막 시작된 1단계 때예요.` : " 하나도 안 틀렸어요.");
+  TLS.playing = !!play; TLS.last = performance.now(); TLS.acc = 0;
+  tlDraw(); tlSeek(play ? 0 : TLS.list.length - 1);
+}
+function tlDraw() {
+  if (!RPD || !TLS.list) return;
+  const box = $("#tlBox"), cv = box.querySelector("canvas"), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const rows = TLS.list.map((ri) => RPD.rows[ri]), n = rows.length, { PL, PR } = TLS, pw = W - PL - PR;
+  const x = (i) => PL + (n > 1 ? (i / (n - 1)) * pw : 0), bw = pw / Math.max(1, n - 1);
+  const lh = 20, lane = [4, 30], py0 = lane[1] + lh + 30, py1 = H - 22, ph = Math.max(10, py1 - py0);
+  const ink = tlCss("--ink"), ink2 = tlCss("--ink2"), ink3 = tlCss("--ink3"), line = tlCss("--line2"), loss = "#FF8A6B";
+  g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle";
+  ["실제 상태", "모델 판정"].forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 8, lane[k] + lh / 2); });
+  rows.forEach((r, i) => [r.truth, r.pred].forEach((p, k) => { g.fillStyle = tlCol(p[0], p[1]); g.globalAlpha = p[0] === "NORMAL" ? 0.55 : 1; g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1; }));
+  rows.forEach((r, i) => { if (r.ok) return; g.fillStyle = ink; g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); });
+  const cum = TLS.cum, top = Math.max(1, cum[n - 1][1]) * 1.05, p10 = Math.pow(10, Math.floor(Math.log10(top))), f = top / p10, mx = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10, y = (v) => py1 - (v / mx) * ph;
+  g.lineWidth = 1; g.textAlign = "right"; g.font = "600 11.5px PretendardEmbed, Pretendard, sans-serif";
+  for (let t = 0; t <= 3; t++) { const v = (mx / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.fillText(`₩${won(Math.round(v))}`, PL - 8, yy); }
+  g.globalAlpha = 0.25; g.fillStyle = loss; g.beginPath(); cum.forEach((c, i) => g[i ? "lineTo" : "moveTo"](x(i), y(c[1]))); for (let i = n - 1; i >= 0; i--) g.lineTo(x(i), y(cum[i][0])); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = loss; g.lineWidth = 2.5; g.beginPath(); cum.forEach((c, i) => g[i ? "lineTo" : "moveTo"](x(i), y((c[0] + c[1]) / 2))); g.stroke();
+  g.textAlign = "center"; g.fillStyle = ink3;
+  for (let t = 0; t <= 5; t++) { const i = Math.round(((n - 1) / 5) * t); g.fillText(tlHM(rows[i].time), Math.min(W - 20, Math.max(PL + 14, x(i))), py1 + 12); }
+  const f0 = rows.findIndex((r) => r.truth[0] !== "NORMAL");
+  if (f0 > 0) { const fx = x(f0) - bw / 2; g.strokeStyle = ink2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(fx, py0 - 12); g.lineTo(fx, py1); g.stroke(); g.setLineDash([]); g.fillStyle = ink; g.textAlign = "left"; g.font = "800 12.5px PretendardEmbed, Pretendard, sans-serif"; g.fillText("← 여기서 고장 시작", fx + 6, py0 - 6); }
+  TLS.geo = { x, W };
+  tlRender();
+}
+function tlSeek(i) { if (!TLS.list) return; TLS.i = Math.max(0, Math.min(TLS.list.length - 1, i)); tlRender(); }
+function tlRender() {
+  if (!TLS.geo) return;
+  const r = RPD.rows[TLS.list[TLS.i]], px = TLS.geo.x(TLS.i), [lo, hi] = TLS.cum[TLS.i], tw = 200;
+  $("#tlBox .tlcur").style.transform = `translateX(${px}px)`;
+  const tip = $("#tlTip");
+  tip.style.transform = `translateX(${Math.min(TLS.geo.W - tw - 4, Math.max(TLS.PL, px + 14))}px)`;
+  tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>실제 ${tlLab(...r.truth)}<br>모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok ? "· 맞힘" : '<span class="bad">· 틀림</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
+  $("#tlPlay").classList.toggle("on", TLS.playing);
+}
+// 0.25초에 한 기록. 800문제 점이 다 채워지면 자동으로 시작한다.
+setInterval(() => {
+  if (S.mode !== "replay" || !tvSimple() || !RPD) return;
+  if (!TLS.playing) { if (T.pos >= TV.rows.length && !TLS.auto) { TLS.auto = true; tlUse(TLS.sc, true); } return; }
+  const now = performance.now(); TLS.acc += now - TLS.last; TLS.last = now;
+  const n = Math.floor(TLS.acc / 250); if (!n) return; TLS.acc -= n * 250;
+  if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; tlSeek(TLS.list.length - 1); return; }
+  tlSeek(TLS.i + n);
+}, 50);
+if (RPD) tlBuild(); else $(".sright").style.display = "none";
 
 /* ================= 다크 / 라이트 ================= */
 const THEMES = {
@@ -1679,6 +1936,7 @@ function setTheme(t) {
   }
   for (const p of PIPES) { p.halo.blending = T.glowBlend; p.halo.needsUpdate = true; }
   $("#themeBtn").innerHTML = ICON[t];
+  if (typeof tlDraw === "function") requestAnimationFrame(tlDraw);
   try { localStorage.setItem("chillerTheme", t); } catch (e) {}
   apply(false);
 }
