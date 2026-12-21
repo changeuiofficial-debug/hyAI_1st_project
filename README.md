@@ -7,7 +7,7 @@ flowchart LR
   M --> D[evaluate_rf.py<br/>성능 평가]
   M --> E[diagnose.py<br/>고장 진단]
   E --> F[cost.py<br/>추가 요금]
-  D --> G[app.py<br/>결과화면
+  D --> G[app.py<br/>결과화면]
   F --> G
 ```
 
