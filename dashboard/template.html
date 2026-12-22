@@ -403,6 +403,11 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .slg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px var(--line2)}
 .slg i.ok{background:color-mix(in srgb,var(--g500) 60%,transparent);box-shadow:none}
 .slg i.ng{background:var(--danger);box-shadow:none}
+.sgrid i.ng.w{background:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 35%,transparent)}
+.slg i.ng.w{background:var(--warn)}
+.tltip .bad.w{color:var(--warn)}
+.tllg i.mk{width:0;height:0;border-radius:0;background:none!important;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--danger);vertical-align:0}
+.tllg i.mk.w{border-top-color:var(--warn)}
 .swhy{min-height:24px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
 .tlsc{display:flex;gap:6px;flex-wrap:wrap}
 .tlsc button{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
@@ -643,14 +648,14 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
       <div class="sleft">
         <h3 class="st"><span class="sn">1</span>시험 문제 800개 <small>고장 종류마다 200개</small></h3>
         <div class="spanels" id="tvSP"></div>
-        <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>틀림</span><span><i></i>아직</span></div>
+        <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>고장을 잘못 짚음</span><span><i class="ng w"></i>정도(단계)만 다름</span><span><i></i>아직</span></div>
         <div class="swhy" id="tvSW"></div>
       </div>
       <div class="sright">
         <h3 class="st"><span class="sn">2</span>실제 운전처럼 시간 순서대로 넣어 보면 <small>10분마다 한 번 기록 · 정상으로 2시간 돌다가 고장 시작</small></h3>
         <div class="tlsc" id="tlSc"></div>
         <div class="tlbox" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
-        <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span>▼ 모델이 틀린 때</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
+        <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
         <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
       </div>
     </div>
@@ -1620,7 +1625,7 @@ function tvMark(i, anim) {
   const el = T.cells[i], p = !!T.played[i], k = tvKind(TV.rows[i]);
   el.classList.toggle("p", p); el.classList.toggle("x", p && k === "x"); el.classList.toggle("w", p && k === "w");
   if (anim) { el.classList.remove("new"); void el.offsetWidth; el.classList.add("new"); }
-  const d = T.sdots && T.sdots[i]; if (d) { d.classList.toggle("ok", p && k === "ok"); d.classList.toggle("ng", p && k !== "ok"); }
+  const d = T.sdots && T.sdots[i]; if (d) { d.classList.toggle("ok", p && k === "ok"); d.classList.toggle("ng", p && k !== "ok"); d.classList.toggle("w", p && k === "w"); }
 }
 const tvSimple = () => $("#tv").classList.contains("simple");
 // 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수, 틀린 이유 몇 줄
@@ -1880,7 +1885,7 @@ function tlDraw() {
   g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle";
   ["실제 상태", "모델 판정"].forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 8, lane[k] + lh / 2); });
   rows.forEach((r, i) => [r.truth, r.pred].forEach((p, k) => { g.fillStyle = tlCol(p[0], p[1]); g.globalAlpha = p[0] === "NORMAL" ? 0.55 : 1; g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1; }));
-  rows.forEach((r, i) => { if (r.ok) return; g.fillStyle = ink; g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); });
+  rows.forEach((r, i) => { if (r.ok) return; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(r.pred[0] !== r.truth[0] ? "--danger" : "--warn").trim(); g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); });
   const cum = TLS.cum, top = Math.max(1, cum[n - 1][1]) * 1.05, p10 = Math.pow(10, Math.floor(Math.log10(top))), f = top / p10, mx = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10, y = (v) => py1 - (v / mx) * ph;
   g.lineWidth = 1; g.textAlign = "right"; g.font = "600 11.5px PretendardEmbed, Pretendard, sans-serif";
   for (let t = 0; t <= 3; t++) { const v = (mx / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.fillText(`₩${won(Math.round(v))}`, PL - 8, yy); }
@@ -1900,7 +1905,7 @@ function tlRender() {
   $("#tlBox .tlcur").style.transform = `translateX(${px}px)`;
   const tip = $("#tlTip");
   tip.style.transform = `translateX(${Math.min(TLS.geo.W - tw - 4, Math.max(TLS.PL, px + 14))}px)`;
-  tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>실제 ${tlLab(...r.truth)}<br>모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok ? "· 맞힘" : '<span class="bad">· 틀림</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
+  tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>실제 ${tlLab(...r.truth)}<br>모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok ? "· 맞힘" : r.pred[0] !== r.truth[0] ? '<span class="bad">· 고장을 잘못 짚음</span>' : '<span class="bad w">· 정도(단계)만 다름</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
   $("#tlPlay").classList.toggle("on", TLS.playing);
 }
 // 0.25초에 한 기록. 800문제 점이 다 채워지면 자동으로 시작한다.
