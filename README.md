@@ -15,7 +15,7 @@ flowchart LR
 
 ```
 hyAI_1st_project/
-├── app.py            # 브라우저 화면 (탭 6개)
+├── app.py            # 브라우저 화면 (탭 3개)
 ├── src/              # 계산 코드
 │   ├── split_dataset.py   # 원본 → 학습/시험 CSV 나누기
 │   ├── train.py           # 학습하고 점수·그림 저장
@@ -24,10 +24,11 @@ hyAI_1st_project/
 │   ├── tuning.py          # 하이퍼파라미터 비교
 │   ├── cost.py            # 고장별 추가 전기요금 계산
 │   └── ...                # 설정, 모델, 그림 (상세설명 7장)
-├── dataset/          # train/train.csv 3,200행, test/test.csv 800행,
+├── notebooks/        # 추가 전기요금 계산 노트북 (cost.py의 바탕)
+├── dataset/          # raw/FrostByte_2019.csv 원본 5,000행,
+│                     # train/train.csv 3,200행, test/test.csv 800행,
 │                     # allocation.csv (유형·심각도별로 학습/시험에 몇 행씩 갔는지)
 ├── outputs/          # 모델 파일, 점수, 그림, rf_eval/ 상세 평가 결과
-├── assets/           # 냉동기 그림
 ├── html/             # 별도 HTML 페이지
 └── docs/상세설명.md   # 자세한 설명
 ```
@@ -70,7 +71,7 @@ uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766   # �
 
 ## 화면 탭
 
-설비 그림 · 예측 확인 · 데이터 구성 · 센서 변화 · 모델 성능 · **하이퍼파라미터 비교**
+예측 확인 · 모델 성능 · **하이퍼파라미터 비교**
 
 - **모델 성능** 탭 아래쪽에 `src/evaluate_rf.py`의 상세 평가(시험 CSV, 교차검증)가 나옵니다.
 - **하이퍼파라미터 비교** 탭(`src/tuning.py`)에서 나무 개수 등을 바꿔 교차검증·시험 점수를 비교합니다. 저장된 모델은 바뀌지 않습니다.
