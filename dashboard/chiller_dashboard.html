@@ -533,7 +533,7 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .tltip .bad.w{color:var(--warn)}
 .tllg i.mk{width:0;height:0;border-radius:0;background:none!important;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--danger);vertical-align:0}
 .tllg i.mk.w{border-top-color:var(--warn)}
-.swhy{min-height:24px;font-size:13.5px;line-height:1.6;color:var(--ink2)}
+#tvS .ss:empty{display:none}
 .tlsc{display:flex;gap:6px;flex-wrap:wrap}
 .tlsc button{padding:6px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:6px}
 .tlsc button i{width:9px;height:9px;border-radius:50%}
@@ -561,13 +561,11 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 @media (prefers-reduced-motion:reduce){.tlerr button.new{animation:none}}
 .tlsum{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.55;color:var(--ink2)}
 .tlsum b{color:var(--ink)}
-.tlplay{width:32px;height:32px;border-radius:50%;background:var(--g500);display:grid;place-items:center;flex:none}
-.tlplay::before{content:"";border-left:10px solid #06120B;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
-.tlplay.on::before{width:9px;height:11px;border:0;margin:0;background:linear-gradient(90deg,#06120B 0 35%,transparent 35% 65%,#06120B 65%)}
+.tlpb{flex:none;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 16px 0 13px;border-radius:999px;background:var(--g500);color:#06120B;font-size:13.5px;font-weight:800}
+.tlpb::before{content:"";border-left:10px solid #06120B;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.tlpb.on{background:var(--ink);color:var(--bg)}
+.tlpb.on::before{width:9px;height:11px;border:0;background:linear-gradient(90deg,var(--bg) 0 35%,transparent 35% 65%,var(--bg) 65%)}
 @media (max-width:1100px){.sbody{grid-template-columns:1fr}.tlbox{min-height:260px}}
-.swhy b{color:var(--ink)}
-.swhy ul{list-style:none;display:flex;flex-direction:column;gap:2px}
-.swhy li::before{content:"• ";color:var(--danger);font-weight:900}
 .sctl{display:flex;gap:10px}
 .sctl .tvbtn{font-size:13.5px;padding:7px 14px}
 .tvconf{display:flex;flex-direction:column;gap:5px}
@@ -777,13 +775,12 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
   <section id="tvS" data-stage="1">
     <p class="sk"><span id="tvSK">칠러 고장 진단 모델 · 시험 결과</span><span id="tvModel"></span></p>
     <h2 id="tvSH"></h2>
-    <p class="ss" id="tvSS">모델이 공부할 때 <b>한 번도 못 본</b> 칠러 상태 800개를 보여 주고, 센서 값만으로 <b>정상인지 · 어떤 고장인지</b> 맞히게 했어요.</p>
+    <p class="ss" id="tvSS"></p>
     <div class="sbody">
       <div class="sleft">
         <h3 class="st"><span class="sn">1</span>시험 문제 800개 <small>고장 종류마다 200개</small></h3>
         <div class="spanels" id="tvSP"></div>
         <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>고장/심각도 잘못 짚음</span><span><i class="ng w"></i>심각도를 잘못 짚음</span><span><i></i>아직</span></div>
-        <div class="swhy" id="tvSW"></div>
       </div>
       <div class="sright">
         <div class="tlin">
@@ -802,9 +799,9 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
           <div class="fp fpC"><h4>응축기·증발기 용량 추이 <small>%</small></h4><div class="fc"><canvas id="fcC"></canvas></div><div class="flg" id="flgC"></div></div>
           <div class="fp fpP"><h4>모델이 본 확률 <small>지금 기록</small></h4><div class="fprob" id="fProb"></div></div>
           <div class="fbar">
-            <button class="tlplay" id="tlPlay" aria-label="재생"></button>
             <div class="tlsc" id="tlSc"></div>
             <label class="fspd">배속 <input type="range" id="tlSpd" min="0" max="5" step="1" value="0" aria-label="재생 배속"><b id="tlSpdT">×1</b><small id="tlSpdS">1초에 10분</small></label>
+            <button class="tlpb" id="tlPlay" aria-label="재생"><span>재생</span></button>
           </div>
           <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
             <div class="flog"><table><colgroup><col style="width:12%"><col><col><col><col><col><col style="width:19%"><col style="width:10%"></colgroup><thead><tr><th>시각</th><th>냉수 입구</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>증발 용량</th><th>모델 판정</th><th>확신도</th></tr></thead><tbody id="fLog"></tbody></table></div>
@@ -2501,7 +2498,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "Escape") { document.querySelectorAll(".drawer").forEach((d) => d.classList.remove("show")); document.querySelectorAll(".drawer-btn").forEach((x) => x.classList.remove("on")); }
   const L = LAYERS.find((l) => l.key === e.key); if (L) setLayer(L.id);
   if (S.mode === "replay") {
-    if (e.key === " ") { e.preventDefault(); tvToggle(); }
+    if (e.key === " ") { e.preventDefault(); if (SS.stage === 2 && RPD) $("#tlPlay").click(); else tvToggle(); }
     if (e.key === "ArrowRight") { e.preventDefault(); T.playing = false; T.pin = false; tvSeek(T.pos + 1); }
     if (e.key === "ArrowLeft") { e.preventDefault(); T.playing = false; T.pin = false; tvSeek(T.pos - 1); }
     return;
@@ -2732,7 +2729,7 @@ function tvMark(i, anim) {
   const d = T.sdots && T.sdots[i]; if (d) { d.classList.toggle("ok", p && k === "ok"); d.classList.toggle("ng", p && k !== "ok"); d.classList.toggle("w", p && k === "w"); }
 }
 const tvSimple = () => $("#tv").classList.contains("simple");
-// 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수, 틀린 이유 몇 줄
+// 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수
 function tvSimpleText(n, ok, errs) {
   const N = TV.rows.length, done = n >= N;
   $("#tvGoReal").hidden = !done || !FOREST_B64; // 시험이 끝나면 '가상 데이터 사용' 버튼이 나온다
@@ -2745,15 +2742,6 @@ function tvSimpleText(n, ok, errs) {
     TV.rows.forEach((r, i) => { if (T.played[i] && r.t[0] === c) { m++; if (tvKind(r) !== "ok") w++; } });
     e.innerHTML = m ? `<b>${m - w}</b> / ${m} 맞힘${w ? ` · <span class="ng">${w}개 틀림</span>` : ""}` : "&nbsp;";
   });
-  if (!errs.length) { $("#tvSW").innerHTML = n ? "아직 틀린 문제가 없어요." : ""; return; }
-  const rs = errs.map((i) => TV.rows[i]), out = [];
-  const miss = rs.filter((r) => r.t[0] && !r.p[0]), alarm = rs.filter((r) => !r.t[0] && r.p[0]), sev = rs.filter((r) => tvKind(r) === "w"), other = rs.filter((r) => tvKind(r) === "x" && r.t[0] && r.p[0]);
-  const names = (a) => [...new Set(a.map((r) => TC.ko[r.t[0]]))].join(", ");
-  if (miss.length) out.push(`<b>${names(miss)}</b> 고장 <b>${miss.length}개</b>를 정상으로 봤어요${miss.every((r) => r.t[1] === 1) ? " — 고장이 막 시작된 아주 약한 상태라 정상과 거의 같았어요." : "."}`);
-  if (alarm.length) out.push(`정상 <b>${alarm.length}개</b>를 고장으로 잘못 봤어요.`);
-  if (other.length) out.push(`<b>${other.length}개</b>는 다른 고장으로 봤어요.`);
-  if (sev.length) out.push(`<b>${sev.length}개</b>는 고장 종류는 맞혔지만, 얼마나 심한지를 ${sev.every((r) => Math.abs(r.t[1] - r.p[1]) === 1) ? "한 단계" : ""} 다르게 봤어요.`);
-  $("#tvSW").innerHTML = `<b>틀린 ${errs.length}문제는?</b><ul>${out.map((x) => `<li>${x}</li>`).join("")}</ul>`;
 }
 function tvSetCur() {
   if (T.cur) T.cur.classList.remove("cur");
@@ -3000,7 +2988,7 @@ function tlPrep() {
     : [{ label: "ALL", list: RPD.rows.map((_, i) => i) }];
   const col = { CONDENSER_FLOW: TC.col[1], NON_CONDENSABLES: TC.col[2], REFRIGERANT_LEAK: TC.col[3], ALL: "var(--ink2)" };
   $("#tlSc").innerHTML = TLS.scen.map((c, k) => `<button data-k="${k}"><i style="background:${col[c.label]}"></i>${c.label === "ALL" ? "전체 기록" : TC.ko[LKEYS.indexOf(c.label)]}</button>`).join("");
-  $("#tlSc").querySelectorAll("button").forEach((b) => (b.onclick = () => tlUse(+b.dataset.k, true)));
+  $("#tlSc").querySelectorAll("button").forEach((b) => (b.onclick = () => tlUse(+b.dataset.k, TLS.playing)));
   $("#tlNote").textContent = `전체 ${RPD.rows.length}개 기록 · 10분 간격`;
   $("#tvS").dataset.loaded = "";
 }
@@ -3125,9 +3113,9 @@ async function tlLoadText(text, name) {
       }
     }
     RPD = { rows, source: name, custom: true };
-    tlPrep(); tlHeadline(); tlUse(0, true);
+    tlPrep(); tlHeadline(); tlUse(0, false); // 멈춘 채로 첫 기록에서 시작 — [재생]을 눌러야 돈다
     const note = [skip && `숫자가 아닌 ${skip}행 뺌`, lines.length - 1 > MAX && `앞 ${MAX}행만`, badLab && `정답을 못 읽은 ${badLab}행`].filter(Boolean).join(" · ");
-    tlSay(`<b>${tlEsc(name)}</b> · 기록 ${rows.length}개${note ? " · " + note : ""}<small>다른 CSV를 끌어다 놓으면 바꿔요</small>`, "loaded");
+    tlSay(`<b>${tlEsc(name)}</b> · 기록 ${rows.length}개${note ? " · " + note : ""}<small>다른 CSV를 끌어다 놓으면 바꿔요</small>`, "loaded"); fdLive();
   } catch (e) { console.error(e); tlSay(`파일을 읽지 못했어요<small>${tlEsc(e.message || e)}</small>`, "err"); }
   finally { btn.classList.remove("busy"); }
 }
@@ -3149,14 +3137,16 @@ function tlUse(k, play) {
   const rows = TLS.list.map((ri) => RPD.rows[ri]), bad = rows.filter((r) => r.ok === false), early = bad.filter((r) => r.truth[0] === "NORMAL" || r.truth[1] === 1).length;
   const judged = rows.filter((r) => r.ok != null).length, fault = rows.filter((r) => r.pred[0] !== "NORMAL").length;
   TLS.playing = !!play; TLS.last = performance.now(); TLS.acc = 0;
-  tlDraw(); tlSeek(play ? 0 : TLS.list.length - 1);
+  tlDraw(); tlSeek(0); fdLive(); // '수신 중 / 일시정지' 표시를 바로 맞춘다
 }
 // (타임라인 그림은 없앰) 재생 위치가 바뀌면 관제 화면을 새로 그린다
 function tlDraw(noRender) { if (!noRender) tlRender(); }
 function tlSeek(i) { if (!TLS.list) return; TLS.i = Math.max(0, Math.min(TLS.list.length - 1, i)); tlDraw(); }
 function tlRender() {
   if (!RPD || !TLS.list || !TLS.cum.length) return;
-  $("#tlPlay").classList.toggle("on", TLS.playing);
+  const pb = $("#tlPlay"); pb.classList.toggle("on", TLS.playing);
+  pb.querySelector("span").textContent = TLS.playing ? "일시정지" : TLS.i >= TLS.list.length - 1 ? "처음부터 재생" : "재생";
+  pb.setAttribute("aria-label", pb.querySelector("span").textContent);
   fdRender();
 }
 // 재생이 지나간 틀린 기록을 타임라인 밑에 쌓는다 (최근 것이 앞). 지금 위치가 틀린 기록이면 강조.
