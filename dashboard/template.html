@@ -402,12 +402,77 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .tlmodel b{font-size:24px;font-weight:800;letter-spacing:-.01em}
 .tlmodel small{font-size:12.5px;font-weight:600;color:var(--ink3)}
 #tvS:not([data-loaded]) .tldrop{width:min(720px,100%);min-height:170px;font-size:19px}
-#tvS:not([data-loaded]) .sright{justify-content:center}
+#tvS:not([data-loaded]) .sright{justify-content:safe center}
+#tvS:not([data-loaded]) .tldrop{flex:none;min-height:150px!important}
+#tvS:not([data-loaded]) .tlin{padding:4px 0;gap:10px}
+#tvS[data-stage="2"]:not([data-loaded]) .sright{overflow:auto}
 #tvS[data-loaded] .tlin{flex-direction:row;flex-wrap:wrap;justify-content:space-between;padding:0;gap:12px}
 #tvS[data-loaded] .tlmodel{align-items:flex-start;text-align:left}
 #tvS[data-loaded] .tlmodel b{font-size:18px}
 #tvS[data-loaded] .tldrop{flex:1 1 380px;max-width:640px;min-height:60px}
-#tvS[data-loaded] #tlSample{padding:9px 18px;font-size:14px}
+/* 엑셀 아이콘 파일: 끌어서 CSV 칸에 놓는다 */
+.tlfile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 14px;border-radius:12px;cursor:grab;user-select:none;text-align:center;transition:background .15s,transform .15s}
+.tlfile:hover,.tlfile:focus-visible{background:color-mix(in srgb,var(--g500) 12%,transparent);outline:none}
+.tlfile:active{cursor:grabbing;transform:scale(.97)}
+.tlfile .xl{width:52px;height:62px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
+.tlfile b{font-size:14px;font-weight:800;color:var(--ink)}
+.tlfile small{font-size:11.5px;font-weight:600;color:var(--ink3)}
+.tlfile.busy{opacity:.5;pointer-events:none}
+#tvS[data-loaded] .tlfile{flex-direction:row;gap:8px;padding:6px 10px;text-align:left}
+#tvS[data-loaded] .tlfile .xl{width:30px;height:36px}
+#tvS[data-loaded] .tlfile b{font-size:13px}
+#tvS[data-loaded] .tlfile small{display:none}
+/* 공장 관제 화면: 위 지표 6개, 가운데 센서 추이·확률, 아래 타임라인·실시간 기록 */
+#tvS[data-stage="2"][data-loaded]{gap:8px;padding-top:10px}
+#tvS[data-stage="2"][data-loaded] h2{font-size:clamp(20px,1.7vw,28px)}
+#tvS[data-stage="2"][data-loaded] .ss{display:none}
+#tvS[data-stage="2"][data-loaded] .sright{padding:10px 12px;gap:8px}
+#tvS[data-stage="2"][data-loaded] .tldrop{min-height:48px}
+.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.9fr);grid-template-rows:auto minmax(140px,1fr) minmax(280px,1.7fr);gap:8px;text-align:left}
+.fdk{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.fk,.fp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);min-width:0}
+.fk{padding:8px 12px;display:flex;flex-direction:column;gap:1px}
+.fk>span{font-size:12px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.fk>span small{font-weight:600;color:var(--ink3);overflow:hidden;text-overflow:ellipsis}
+.fk b{font-size:clamp(17px,1.45vw,25px);font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.fk>small{font-size:11.5px;font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fk em{font-style:normal;font-weight:800}.fk em.ok{color:var(--g400)}.fk em.ng{color:var(--danger)}.fk em.w{color:var(--warn)}
+.fk .badge{font-style:normal}
+.fkbar{display:block;height:7px;margin-top:6px;border-radius:99px;background:var(--line2);overflow:hidden}
+.fkbar i{display:block;height:100%;width:0;background:var(--g500);transition:width .2s}
+.fp{padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.fp h4{font-size:13.5px;font-weight:800;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.fp h4 small{font-size:11.5px;font-weight:600;color:var(--ink3);overflow:hidden;text-overflow:ellipsis}
+.fc{flex:1;min-height:0;position:relative}
+.fc canvas{position:absolute;inset:0;width:100%;height:100%}
+.flg{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--ink2)}
+.flg span{display:inline-flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+.flg i{width:14px;height:3px;border-radius:2px}
+.flg b{color:var(--ink)}
+.fprob{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px}
+.fprob div{display:grid;grid-template-columns:9.5em 1fr 3.2em;gap:8px;align-items:center;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.fprob div.on{color:var(--ink)}
+.fprob .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.fprob .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s}
+.fprob div b{text-align:right;font-variant-numeric:tabular-nums}
+.fpt{grid-column:1/3}
+.fpt .tlbox{min-height:140px}
+.fpt .tlerr{flex:none;height:30px;max-height:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+.fpt .tlerr>*{flex:none}
+.fpl{overflow:hidden}
+.flog{flex:1;min-height:0;overflow:auto}
+.flog table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.flog th{position:sticky;top:0;background:var(--bg2);text-align:right;font-weight:700;color:var(--ink3);padding:3px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.flog td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.flog th:first-child,.flog td:first-child{text-align:left}
+.flog td.l{font-weight:700;color:var(--ink)}
+.flog td.r{font-weight:800;text-align:center}
+.flog tr.ng td{background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.flog tr.w td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.flog tr.new td{animation:fdRow .9s ease-out}
+@keyframes fdRow{from{background:color-mix(in srgb,var(--g500) 30%,transparent)}}
+@media (prefers-reduced-motion:reduce){.flog tr.new td{animation:none}}
+@media (max-width:1100px){.fd{grid-template-columns:1fr 1fr;grid-template-rows:auto}.fdk{grid-template-columns:repeat(3,minmax(0,1fr))}.fpt{grid-column:1/-1}.fd .fp{min-height:220px}}
 .tlhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .tldrop{flex:1 1 460px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 18px;border:2px dashed color-mix(in srgb,var(--g500) 65%,var(--line2));border-radius:14px;background:color-mix(in srgb,var(--g500) 6%,transparent);font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;text-align:center;line-height:1.45;transition:background .15s,border-color .15s}
 #tlDropT{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -703,14 +768,32 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         <div class="tlin">
           <div class="tlmodel"><span>판정하는 모델</span><b id="tlModel">min_samples_leaf=1 모델</b><small>랜덤 포레스트 2개 · 고장 종류 → 단계 · 이 화면 안에서 바로 계산</small></div>
           <label class="tldrop" id="tlDrop" tabindex="0" aria-label="CSV 파일 넣기"><span id="tlDropT"></span><input type="file" id="tlFile" accept=".csv,text/csv" hidden></label>
-          <button class="sgo" id="tlSample">가상 데이터 넣어보기</button>
+          <div class="tlfile" id="tlSample" draggable="true" tabindex="0" role="button" aria-label="칠러 센서 시계열 데이터(가상). 위 칸에 끌어다 놓으면 모델이 판정합니다"><svg class="xl" viewBox="0 0 64 76" aria-hidden="true"><path d="M6 2h36l18 18v50a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="#1E8E4F"/><path d="M42 2v14a4 4 0 0 0 4 4h14z" fill="#7BD3A0"/><rect x="12" y="30" width="40" height="32" rx="2" fill="#fff" opacity=".95"/><path d="M12 38.5h40M12 46.5h40M12 54.5h40M25 30v32M38 30v32" stroke="#1E8E4F" stroke-width="1.6"/><rect x="12" y="30" width="40" height="8.5" fill="#BEEBD0"/></svg><b>칠러 센서 시계열 데이터(가상)</b><small>CSV · 끌어서 위 칸에 놓기</small></div>
         </div>
-        <h3 class="st tlv"><span class="sn">2</span>시간 순서대로 넣어 본 결과 <small id="tlNote"></small></h3>
-        <div class="tlhead tlv"><div class="tlsc" id="tlSc"></div></div>
-        <div class="tlbox tlv" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
-        <div class="tlerr tlv" id="tlErr" aria-live="polite"></div>
-        <div class="tllg tlv"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
-        <div class="tlsum tlv"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
+        <div class="fd tlv">
+          <div class="fdk">
+            <div class="fk"><span>시각</span><b id="fkT">–</b><small id="fkD"></small></div>
+            <div class="fk"><span>모델 판정</span><b id="fkP">–</b><small id="fkC"></small></div>
+            <div class="fk"><span>실제 상태</span><b id="fkA">–</b><small id="fkO"></small></div>
+            <div class="fk"><span>지금까지 정확도</span><b id="fkR">–</b><small id="fkRn"></small></div>
+            <div class="fk"><span>고장으로 더 낸 전기요금 <i class="badge">잠정</i></span><b id="fkW">–</b><small>압축기 전력량 요금만, 기본요금·세금 제외</small></div>
+            <div class="fk"><span>진행 <small id="tlNote"></small></span><b id="fkN">–</b><small><span class="fkbar"><i id="fkBar"></i></span></small></div>
+          </div>
+          <div class="fp"><h4>물 온도 추이 <small>°C</small></h4><div class="fc"><canvas id="fcT"></canvas></div><div class="flg" id="flgT"></div></div>
+          <div class="fp"><h4>응축기·증발기 용량 추이 <small>%</small></h4><div class="fc"><canvas id="fcC"></canvas></div><div class="flg" id="flgC"></div></div>
+          <div class="fp"><h4>모델이 본 확률 <small>지금 기록</small></h4><div class="fprob" id="fProb"></div></div>
+          <div class="fp fpt">
+            <h4>실제 상태 · 모델 판정 · 추가 요금 <small>재생 막대를 끌거나 ← →로 이동</small></h4>
+            <div class="tlhead"><div class="tlsc" id="tlSc"></div></div>
+            <div class="tlbox" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+            <div class="tlerr" id="tlErr" aria-live="polite"></div>
+            <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
+            <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
+          </div>
+          <div class="fp fpl"><h4>실시간 기록 <small>10분마다 한 줄씩</small></h4>
+            <div class="flog"><table><thead><tr><th>시각</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>실제</th><th>모델</th><th></th></tr></thead><tbody id="fLog"></tbody></table></div>
+          </div>
+        </div>
       </div>
     </div>
     <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
@@ -1909,7 +1992,7 @@ function tlPrep() {
   const col = { CONDENSER_FLOW: TC.col[1], NON_CONDENSABLES: TC.col[2], REFRIGERANT_LEAK: TC.col[3], ALL: "var(--ink2)" };
   $("#tlSc").innerHTML = TLS.scen.map((c, k) => `<button data-k="${k}"><i style="background:${col[c.label]}"></i>${c.label === "ALL" ? "전체 기록" : TC.ko[LKEYS.indexOf(c.label)]}</button>`).join("");
   $("#tlSc").querySelectorAll("button").forEach((b) => (b.onclick = () => tlUse(+b.dataset.k, true)));
-  $("#tlNote").textContent = `${RPD.rows.length}개 기록 · ` + (RPD.hasTruth && TLS.scen[0].label !== "ALL" ? "고장마다 정상 2시간 + 고장 구간" : "파일 순서대로");
+  $("#tlNote").textContent = `전체 ${RPD.rows.length}개 기록 · 10분 간격`;
   $("#tvS").dataset.loaded = "";
 }
 function tlBuild() {
@@ -1922,20 +2005,36 @@ function tlBuild() {
   $("#tlErr").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { TLS.playing = false; tlSeek(+b.dataset.i); } });
   $("#tlPlay").onclick = () => { if (TLS.i >= TLS.list.length - 1) tlSeek(0); TLS.playing = !TLS.playing; TLS.last = performance.now(); TLS.acc = 0; tlRender(); };
   new ResizeObserver(() => tlDraw()).observe(box);
+  new ResizeObserver(() => fdRender()).observe($(".fd"));
   // CSV 넣는 칸: 끌어다 놓거나, 누르면 파일 고르기
   const drop = $("#tlDrop"), inp = $("#tlFile");
   tlSay(TL_DROP0);
   ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; drop.classList.add("over"); }));
   drop.addEventListener("dragleave", (e) => { if (!drop.contains(e.relatedTarget)) drop.classList.remove("over"); });
-  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) tlLoadFile(f); });
+  drop.addEventListener("drop", (e) => {
+    e.preventDefault(); drop.classList.remove("over");
+    if ([...e.dataTransfer.types].includes("application/x-chiller-sample")) { tlLoadText(SAMPLE_CSV, "칠러 센서 시계열 데이터(가상).csv"); return; }
+    const f = e.dataTransfer.files[0]; if (f) tlLoadFile(f);
+  });
   drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
   inp.onchange = () => { if (inp.files[0]) tlLoadFile(inp.files[0]); inp.value = ""; };
   // 칸 밖에 떨어뜨려도 브라우저가 파일을 열어 버리지 않게
   ["dragover", "drop"].forEach((t) => addEventListener(t, (e) => { if (!drop.contains(e.target)) e.preventDefault(); }));
   $("#tvGoReal").onclick = () => sStage(2);
   $("#tvBack").onclick = () => sStage(1);
-  $("#tlSample").onclick = () => tlLoadText(SAMPLE_CSV, "가상 데이터 · test_timeseries_score 최종");
-  if (!SAMPLE_CSV) $("#tlSample").hidden = true;
+  // 엑셀 아이콘 파일: 위 CSV 칸에 끌어다 놓으면 가상 데이터가 들어간다 (Enter·Space로도 넣을 수 있음)
+  const SNAME = "칠러 센서 시계열 데이터(가상).csv", sf = $("#tlSample");
+  const sampleUrl = SAMPLE_CSV ? URL.createObjectURL(new Blob(["\uFEFF" + SAMPLE_CSV], { type: "text/csv" })) : null;
+  sf.addEventListener("dragstart", (e) => {
+    e.dataTransfer.effectAllowed = "copy";
+    e.dataTransfer.setData("application/x-chiller-sample", "1");
+    e.dataTransfer.setData("text/plain", SNAME);
+    try { e.dataTransfer.setData("DownloadURL", `text/csv:${SNAME}:${sampleUrl}`); } catch (err) {} // 바탕화면으로 끌면 파일로 저장 (크롬)
+    drop.classList.add("over");
+  });
+  sf.addEventListener("dragend", () => drop.classList.remove("over"));
+  sf.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tlLoadText(SAMPLE_CSV, SNAME); } });
+  if (!SAMPLE_CSV) sf.hidden = true;
   const m = TV && TV.model; if (m) $("#tlModel").textContent = m === "model_leaf1.joblib" ? "min_samples_leaf=1 모델" : m.replace(".joblib", "");
 }
 // 단계 바꾸기. 2단계로 가면 타임라인을 처음부터 재생한다.
@@ -1945,7 +2044,7 @@ function sStage(n) {
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
   // 2단계에 들어올 때마다 비운 채로 시작한다: 모델 이름 + CSV 칸 + [가상 데이터 넣어보기]만
   RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#tlTip").style.opacity = 0;
-  { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓거나, <b>가상 데이터 넣어보기</b>를 눌러 보세요."; }
+  { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓아 보세요. 없으면 밑의 <b>칠러 센서 시계열 데이터(가상)</b> 아이콘을 끌어다 놓으면 돼요."; }
 }
 function tlHeadline() {
   const rows = RPD.rows, n = rows.length, ok = rows.filter((r) => r.ok).length, f = rows.filter((r) => r.pred[0] !== "NORMAL").length;
@@ -1988,7 +2087,7 @@ async function tlLoadFile(file) {
 async function tlLoadText(text, name) {
   const btn = $("#tlSample");
   try {
-    btn.disabled = true;
+    btn.classList.add("busy");
     const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
     if (lines.length < 2) { tlSay("CSV에 기록이 없어요", "err"); return; }
     const head = csvSplit(lines[0]).map((h) => h.trim()), idx = (n) => head.findIndex((h) => h.toLowerCase() === n.toLowerCase());
@@ -2013,7 +2112,7 @@ async function tlLoadText(text, name) {
     const step = Math.max(1, Math.ceil(rows.length / 45));
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i], p = Forest.predict(FM, r.x);
-      r.pred = [p.label, p.sl, Math.round(p.conf * 1000) / 1000];
+      r.pred = [p.label, p.sl, Math.round(p.conf * 1000) / 1000]; r.prob = p.probs;
       r.ok = r.truth ? p.label === r.truth[0] && (p.label === "NORMAL" || p.sl === r.truth[1]) : null;
       // 계산하는 모습이 보이게: 약 45걸음으로 나눠, 걸음마다 진행 막대·방금 판정한 기록을 보여 주고 잠깐 쉰다 (전체 1.5초쯤)
       if ((i + 1) % step === 0 || i === rows.length - 1) {
@@ -2028,7 +2127,7 @@ async function tlLoadText(text, name) {
     const note = [skip && `숫자가 아닌 ${skip}행 뺌`, lines.length - 1 > MAX && `앞 ${MAX}행만`, badLab && `정답을 못 읽은 ${badLab}행`].filter(Boolean).join(" · ");
     tlSay(`<b>${tlEsc(name)}</b> · 기록 ${rows.length}개${note ? " · " + note : ""}<small>다른 CSV를 끌어다 놓으면 바꿔요</small>`, "loaded");
   } catch (e) { console.error(e); tlSay(`파일을 읽지 못했어요<small>${tlEsc(e.message || e)}</small>`, "err"); }
-  finally { btn.disabled = false; }
+  finally { btn.classList.remove("busy"); }
 }
 // 행마다 추가 요금(모델 판정 기준)을 쌓는다: 행 간격(10분) × 그 시각 단가
 function tlUse(k, play) {
@@ -2090,6 +2189,7 @@ function tlRender() {
   tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>${r.truth ? `실제 ${tlLab(...r.truth)}<br>` : ""}모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok == null ? "" : r.ok ? "· 맞힘" : r.pred[0] !== r.truth[0] ? '<span class="bad">· 고장을 잘못 짚음</span>' : '<span class="bad w">· 정도(단계)만 다름</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
   $("#tlPlay").classList.toggle("on", TLS.playing);
   tlErrList();
+  fdRender();
 }
 // 재생이 지나간 틀린 기록을 타임라인 밑에 쌓는다 (최근 것이 앞). 지금 위치가 틀린 기록이면 강조.
 function tlErrList() {
@@ -2121,6 +2221,82 @@ function tlErrList() {
   }
   // 지금 위치 강조만 바꾼다 (다시 그리지 않음)
   box.querySelectorAll("button[data-i]").forEach((el) => el.classList.toggle("now", +el.dataset.i === TLS.i));
+}
+// ===== 공장 관제 화면 (2단계): 재생 위치까지의 기록으로 지표·추이·확률·실시간 기록을 채운다 =====
+const FD_T = [["TEI", "냉수 입구", "#7CC4FF"], ["TEO", "냉수 출구", "#2F7FE0"], ["TCI", "냉각수 입구", "#FFC266"], ["TCO", "냉각수 출구", "#FF7A45"]];
+const FD_C = [["Cond_Capacity", "응축기 용량", "#3EDC8C"], ["Evap_Capacity", "증발기 용량", "#4EA8FF"]];
+const fdFi = (k) => TV.features.indexOf(k);
+const fdNum = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : "–");
+function fdLine(cv, ser, upto) {
+  const box = cv.parentElement, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const L = TLS.list, n = L.length, PL = 38, PR = 8, PT = 6, PB = 16;
+  const vals = ser.map(([k]) => { const fi = fdFi(k); return L.map((ri) => RPD.rows[ri].x[fi]); });
+  let lo = Infinity, hi = -Infinity; vals.forEach((v) => v.forEach((a) => { if (a < lo) lo = a; if (a > hi) hi = a; }));
+  if (!(hi > lo)) { hi = lo + 1; lo -= 1; } const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const x = (i) => PL + (n > 1 ? (i / (n - 1)) * (W - PL - PR) : 0), y = (v) => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+  const ink3 = tlCss("--ink3"), line = tlCss("--line2"), ink2 = tlCss("--ink2");
+  g.font = "600 10.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle"; g.lineWidth = 1;
+  for (let t = 0; t <= 3; t++) { const v = lo + ((hi - lo) / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.textAlign = "right"; g.fillText(fdNum(v, hi - lo < 8 ? 1 : 0), PL - 5, yy); }
+  g.textAlign = "center"; [0, Math.round((n - 1) / 2), n - 1].forEach((i) => g.fillText(tlHM(RPD.rows[L[i]].time), Math.min(W - 18, Math.max(PL + 14, x(i))), H - 6));
+  const f0 = L.findIndex((ri) => { const r = RPD.rows[ri]; return r.truth && r.truth[0] !== "NORMAL"; });
+  if (f0 > 0) { g.strokeStyle = ink2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x(f0), PT); g.lineTo(x(f0), H - PB); g.stroke(); g.setLineDash([]); }
+  // 아직 오지 않은 구간은 흐리게, 지나온 구간은 진하게
+  vals.forEach((v, s) => {
+    const col = ser[s][2];
+    g.strokeStyle = col; g.lineWidth = 1.2; g.globalAlpha = 0.14; g.beginPath(); v.forEach((a, i) => g[i ? "lineTo" : "moveTo"](x(i), y(a))); g.stroke();
+    g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i])); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(x(upto), y(v[upto]), 3.5, 0, 7); g.fill();
+  });
+  g.strokeStyle = ink2; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x(upto), PT); g.lineTo(x(upto), H - PB); g.stroke(); g.globalAlpha = 1;
+  return vals.map((v) => v[upto]);
+}
+function fdRender() {
+  if (!RPD || !TLS.list || !TLS.cum.length || !("loaded" in $("#tvS").dataset) || SS.stage !== 2) return;
+  const L = TLS.list, i = Math.min(TLS.i, L.length - 1), r = RPD.rows[L[i]], t = r.time;
+  $("#fkT").textContent = tlHM(t); $("#fkD").textContent = `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`;
+  $("#fkP").textContent = tlLab(r.pred[0], r.pred[1]); $("#fkP").style.color = tlCol(r.pred[0], r.pred[1]);
+  $("#fkC").textContent = `확신도 ${Math.round(r.pred[2] * 100)}%`;
+  if (r.truth) {
+    $("#fkA").textContent = tlLab(...r.truth); $("#fkA").style.color = tlCol(...r.truth);
+    $("#fkO").innerHTML = r.ok ? '<em class="ok">✓ 맞힘</em>' : r.pred[0] !== r.truth[0] ? '<em class="ng">✗ 고장 종류가 틀림</em>' : '<em class="w">△ 단계만 틀림</em>';
+  } else { $("#fkA").textContent = "–"; $("#fkA").style.color = ""; $("#fkO").textContent = "파일에 정답(Label)이 없어요"; }
+  let ok = 0, j = 0; for (let k = 0; k <= i; k++) { const o = RPD.rows[L[k]].ok; if (o != null) { j++; if (o) ok++; } }
+  $("#fkR").textContent = j ? `${((ok / j) * 100).toFixed(1)}%` : "–"; $("#fkRn").textContent = j ? `${j}개 중 ${ok}개 맞힘` : "정답이 없어 셀 수 없어요";
+  const [lo, hi] = TLS.cum[i]; $("#fkW").textContent = hi < 0.5 ? "₩0" : `₩${won(Math.round(lo))} ~ ${won(Math.round(hi))}`;
+  $("#fkN").textContent = `${i + 1} / ${L.length}`; $("#fkBar").style.width = `${((i + 1) / L.length) * 100}%`;
+  // 센서 추이 두 개
+  [["#fcT", "#flgT", FD_T], ["#fcC", "#flgC", FD_C]].forEach(([c, lg, ser]) => {
+    const now = fdLine($(c), ser, i) || [];
+    $(lg).innerHTML = ser.map(([, name, col], s) => `<span><i style="background:${col}"></i>${name} <b>${fdNum(now[s])}</b></span>`).join("");
+  });
+  // 모델이 본 확률
+  const pb = $("#fProb");
+  if (!pb.children.length) pb.innerHTML = LKEYS.map((k, c) => `<div data-k="${k}"><span>${TC.ko[c]}</span><span class="bar"><i style="background:${c ? TC.col[c] : "var(--g500)"}"></i></span><b></b></div>`).join("");
+  pb.querySelectorAll("div[data-k]").forEach((d) => { const v = r.prob ? r.prob[d.dataset.k] || 0 : d.dataset.k === r.pred[0] ? r.pred[2] : 0; d.querySelector("i").style.width = `${v * 100}%`; d.querySelector("b").textContent = `${Math.round(v * 100)}%`; d.classList.toggle("on", d.dataset.k === r.pred[0]); });
+  fdLog(i);
+}
+// 실시간 기록 표: 새로 지나간 기록만 위에 한 줄씩 붙인다 (뒤로 옮기거나 장면을 바꾸면 다시 그림)
+function fdLog(i) {
+  const tb = $("#fLog"), L = TLS.list, same = TLS.logSc === TLS.sc && TLS.logRpd === RPD;
+  const fT = fdFi("TEO"), fC = fdFi("TCO"), fK = fdFi("Cond_Capacity");
+  const row = (k, anim) => {
+    const r = RPD.rows[L[k]], bad = r.ok === false, kind = bad && r.pred[0] !== r.truth[0];
+    return `<tr class="${bad ? (kind ? "ng" : "w") : ""}${anim ? " new" : ""}"><td>${tlHM(r.time)}</td><td>${fdNum(r.x[fT])}</td><td>${fdNum(r.x[fC])}</td><td>${fdNum(r.x[fK])}</td>`
+      + `<td style="color:${r.truth ? tlCol(...r.truth) : ""}">${r.truth ? tlLab(...r.truth) : "–"}</td><td class="l" style="color:${tlCol(r.pred[0], r.pred[1])}">${tlLab(r.pred[0], r.pred[1])}</td>`
+      + `<td class="r" style="color:${r.ok == null ? "" : r.ok ? "var(--g400)" : kind ? "var(--danger)" : "var(--warn)"}">${r.ok == null ? "" : r.ok ? "✓" : kind ? "✗" : "△"}</td></tr>`;
+  };
+  const MAX = 80;
+  if (same && i > TLS.logN && i - TLS.logN <= 8) {
+    let h = ""; for (let k = i; k > TLS.logN; k--) h = h + row(k, true);
+    tb.insertAdjacentHTML("afterbegin", h);
+    while (tb.children.length > MAX) tb.lastElementChild.remove();
+  } else if (!(same && i === TLS.logN)) {
+    let h = ""; for (let k = i; k >= Math.max(0, i - MAX + 1); k--) h += row(k, false);
+    tb.innerHTML = h;
+  }
+  TLS.logN = i; TLS.logSc = TLS.sc; TLS.logRpd = RPD;
 }
 // 0.25초에 한 기록. '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
 setInterval(() => {
