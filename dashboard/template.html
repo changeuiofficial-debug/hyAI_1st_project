@@ -642,7 +642,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
 
 <main id="tv" class="simple" aria-label="모델 시험 리플레이">
   <section id="tvS">
-    <p class="sk">칠러 고장 진단 모델 · 시험 결과</p>
+    <p class="sk">칠러 고장 진단 모델 · 시험 결과<span id="tvModel"></span></p>
     <h2 id="tvSH"></h2>
     <p class="ss">모델이 공부할 때 <b>한 번도 못 본</b> 칠러 상태 800개를 보여 주고, 센서 값만으로 <b>정상인지 · 어떤 고장인지</b> 맞히게 했어요.</p>
     <div class="sbody">
@@ -1556,6 +1556,8 @@ function frame(now) {
    데이터는 precompute_test.py 가 만든 test_replay.json (행마다 정답·판정·확률·센서값).
    처음 보는 사람을 위해 '쉽게 보기'가 기본이고, 혼동 행렬·센서 비교는 '자세히 보기'에서만 보인다. */
 const TV = /*__REPLAY__*/;
+// 어떤 모델 파일로 푼 시험인지 머리글에 적는다 (min_samples_leaf=1 모델이면 그렇게 표시)
+addEventListener("DOMContentLoaded", () => { const m = TV && TV.model, e = document.getElementById("tvModel"); if (m && e) e.textContent = " · " + (m === "model_leaf1.joblib" ? "min_samples_leaf=1 모델" : m.replace(".joblib", "")); });
 const TC = {
   ko: ["정상", "응축기 물 유량 감소", "불응축 가스", "냉매 누설"],
   sh: ["정상", "응축기 유량", "불응축 가스", "냉매 누설"],
