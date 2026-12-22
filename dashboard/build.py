@@ -30,10 +30,15 @@ fonts = "\n".join(
 # 리플레이 데이터: 모델 시험 800개 (precompute_test.py 결과). 없으면 리플레이 버튼을 숨긴다.
 rp = HERE / "test_replay.json"
 replay = rp.read_text(encoding="utf-8") if rp.exists() else "null"
-# 쉬운 화면의 시간 순서 타임라인 (precompute_replay.py 결과). 없으면 그 칸을 숨긴다.
-tp = HERE / "replay.json"
-timeline = tp.read_text(encoding="utf-8") if tp.exists() else "null"
-html = template.replace("/*__TIMELINE__*/", timeline).replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
+# 2단계 '가상 데이터 넣어보기' 버튼이 넣는 CSV 원문. 브라우저에서 모델이 계산한다. 없으면 버튼을 숨긴다.
+import json
+sp = HERE / "replay_data" / "test_timeseries_score.csv"
+sample = json.dumps(sp.read_text(encoding="utf-8-sig"), ensure_ascii=False) if sp.exists() else "null"
+# 브라우저에서 CSV를 판정할 모델 (export_model_js.py 결과)과 그 실행 코드. 없으면 CSV 넣는 칸을 숨긴다.
+fp = HERE / "model_forest.bin"
+forest = '"' + base64.b64encode(fp.read_bytes()).decode() + '"' if fp.exists() else "null"
+forest_js = (HERE / "forest.js").read_text(encoding="utf-8").replace('if (typeof module !== "undefined") module.exports = Forest;', "")
+html = template.replace("/*__FORESTJS__*/", forest_js).replace("/*__FOREST__*/", forest).replace("/*__SAMPLECSV__*/", sample).replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
 assert "/*__" not in html, "자리표시자가 남았습니다"
 out = HERE / "chiller_dashboard.html"
 out.write_text(html, encoding="utf-8")
