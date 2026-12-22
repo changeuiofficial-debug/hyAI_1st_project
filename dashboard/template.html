@@ -394,6 +394,20 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .sgo:hover{filter:brightness(1.08)}
 @keyframes sgoIn{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.sgo{animation:none}}
+/* 2단계: 데이터를 넣기 전에는 넣는 칸만 크게, 넣은 뒤에는 한 줄로 줄이고 타임라인을 보인다 */
+#tvS:not([data-loaded]) .tlv{display:none!important}
+.tlin{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0 6px}
+.tlmodel{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.tlmodel span{font-size:13px;font-weight:700;color:var(--ink2)}
+.tlmodel b{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.tlmodel small{font-size:12.5px;font-weight:600;color:var(--ink3)}
+#tvS:not([data-loaded]) .tldrop{width:min(720px,100%);min-height:170px;font-size:19px}
+#tvS:not([data-loaded]) .sright{justify-content:center}
+#tvS[data-loaded] .tlin{flex-direction:row;flex-wrap:wrap;justify-content:space-between;padding:0;gap:12px}
+#tvS[data-loaded] .tlmodel{align-items:flex-start;text-align:left}
+#tvS[data-loaded] .tlmodel b{font-size:18px}
+#tvS[data-loaded] .tldrop{flex:1 1 380px;max-width:640px;min-height:60px}
+#tvS[data-loaded] #tlSample{padding:9px 18px;font-size:14px}
 .tlhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .tldrop{flex:1 1 460px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 18px;border:2px dashed color-mix(in srgb,var(--g500) 65%,var(--line2));border-radius:14px;background:color-mix(in srgb,var(--g500) 6%,transparent);font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;text-align:center;line-height:1.45;transition:background .15s,border-color .15s}
 #tlDropT{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -672,14 +686,19 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         <div class="swhy" id="tvSW"></div>
       </div>
       <div class="sright">
-        <h3 class="st"><span class="sn">2</span>실제 운전처럼 시간 순서대로 넣어 보면 <small id="tlNote">10분마다 한 번 기록 · 정상으로 2시간 돌다가 고장 시작</small></h3>
-        <div class="tlhead"><div class="tlsc" id="tlSc"></div><label class="tldrop" id="tlDrop" tabindex="0" aria-label="CSV 파일 넣기"><span id="tlDropT"></span><input type="file" id="tlFile" accept=".csv,text/csv" hidden></label></div>
-        <div class="tlbox" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
-        <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
-        <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
+        <div class="tlin">
+          <div class="tlmodel"><span>판정하는 모델</span><b id="tlModel">min_samples_leaf=1 모델</b><small>랜덤 포레스트 2개 · 고장 종류 → 단계 · 이 화면 안에서 바로 계산</small></div>
+          <label class="tldrop" id="tlDrop" tabindex="0" aria-label="CSV 파일 넣기"><span id="tlDropT"></span><input type="file" id="tlFile" accept=".csv,text/csv" hidden></label>
+          <button class="sgo" id="tlSample">가상 데이터 넣어보기</button>
+        </div>
+        <h3 class="st tlv"><span class="sn">2</span>시간 순서대로 넣어 본 결과 <small id="tlNote"></small></h3>
+        <div class="tlhead tlv"><div class="tlsc" id="tlSc"></div></div>
+        <div class="tlbox tlv" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+        <div class="tllg tlv"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
+        <div class="tlsum tlv"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
       </div>
     </div>
-    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn s1" data-v="adv">자세히 보기 →</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button><button class="tvbtn s2" id="tlReset" hidden>기본 데이터로 되돌리기</button></div>
+    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn s1" data-v="adv">자세히 보기 →</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
   </section>
   <div class="tvtop">
     <div class="tvhl"><div id="tvHl"></div><p id="tvHs"></p></div>
@@ -1576,8 +1595,8 @@ function frame(now) {
    처음 보는 사람을 위해 '쉽게 보기'가 기본이고, 혼동 행렬·센서 비교는 '자세히 보기'에서만 보인다. */
 const TV = /*__REPLAY__*/;
 // 시간 순서 타임라인 데이터 (precompute_replay.py → replay.json). 2단계 화면에서 쓴다.
-let RPD = /*__TIMELINE__*/;
-const RPD0 = RPD; // 대시보드에 들어 있는 기본 데이터 (CSV를 넣었다가 되돌릴 때 씀)
+let RPD = null; // 2단계 타임라인 데이터: CSV를 넣거나 '가상 데이터 넣어보기'를 누르면 모델이 계산해 채운다
+const SAMPLE_CSV = /*__SAMPLECSV__*/; // 가상 데이터 (replay_data/test_timeseries_score.csv = 'test_timeseries_score 최종')
 // 어떤 모델 파일로 푼 시험인지 머리글에 적는다 (min_samples_leaf=1 모델이면 그렇게 표시)
 addEventListener("DOMContentLoaded", () => { const m = TV && TV.model, e = document.getElementById("tvModel"); if (m && e) e.textContent = " · " + (m === "model_leaf1.joblib" ? "min_samples_leaf=1 모델" : m.replace(".joblib", "")); });
 const TC = {
@@ -1658,7 +1677,7 @@ const tvSimple = () => $("#tv").classList.contains("simple");
 // 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수, 틀린 이유 몇 줄
 function tvSimpleText(n, ok, errs) {
   const N = TV.rows.length, done = n >= N;
-  $("#tvGoReal").hidden = !done || !RPD0; // 시험이 끝나면 '실제 데이터 사용' 버튼이 나온다
+  $("#tvGoReal").hidden = !done || !FOREST_B64; // 시험이 끝나면 '실제 데이터 사용' 버튼이 나온다
   if (SS.stage !== 1) return;
   $("#tvSH").innerHTML = !n ? "모델이 시험을 보는 중이에요…" : `${done ? "" : "지금까지 "}${n}문제 중 <em>${ok}문제</em>를 맞혔어요 <em>(${Math.round((ok / n) * 1000) / 10}%)</em>`;
   $("#tvSP").querySelectorAll(".sc").forEach((e) => {
@@ -1867,7 +1886,6 @@ const tlCol = (l, sl) => { if (l === "NORMAL" || !FAULTS[l]) return tlCss("--g50
 const tlHM = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 // 행 시각을 읽고, 장면을 나눈다: 정답(Label)이 있으면 고장마다 '정상 2시간 + 고장 구간', 없거나 고장이 없으면 전체 한 장면
 function tlPrep() {
-  RPD.rows.forEach((r) => { if (r.time) return; const m = r.t.match(/(\d+)-(\d+)-(\d+)[ T](\d+):(\d+)/); r.time = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]); });
   RPD.hasTruth = RPD.rows.some((r) => r.truth);
   const runs = [];
   RPD.rows.forEach((r, i) => { const l = r.truth && r.truth[0]; if (!l || l === "NORMAL") return; const u = runs[runs.length - 1]; if (u && u.label === l && u.end === i - 1) u.end = i; else runs.push({ label: l, start: i, end: i }); });
@@ -1876,10 +1894,10 @@ function tlPrep() {
   const col = { CONDENSER_FLOW: TC.col[1], NON_CONDENSABLES: TC.col[2], REFRIGERANT_LEAK: TC.col[3], ALL: "var(--ink2)" };
   $("#tlSc").innerHTML = TLS.scen.map((c, k) => `<button data-k="${k}"><i style="background:${col[c.label]}"></i>${c.label === "ALL" ? "전체 기록" : TC.ko[LKEYS.indexOf(c.label)]}</button>`).join("");
   $("#tlSc").querySelectorAll("button").forEach((b) => (b.onclick = () => tlUse(+b.dataset.k, true)));
-  $("#tlNote").textContent = RPD.custom ? `${RPD.rows.length}개 기록 · 파일 순서대로` : "10분마다 한 번 기록 · 정상으로 2시간 돌다가 고장 시작";
+  $("#tlNote").textContent = `${RPD.rows.length}개 기록 · ` + (RPD.hasTruth && TLS.scen[0].label !== "ALL" ? "고장마다 정상 2시간 + 고장 구간" : "파일 순서대로");
+  $("#tvS").dataset.loaded = "";
 }
 function tlBuild() {
-  tlPrep();
   const box = $("#tlBox"); let down = false;
   const go = (e) => { const b = box.getBoundingClientRect(); TLS.playing = false; tlSeek(Math.round(((e.clientX - b.left - TLS.PL) / (b.width - TLS.PL - TLS.PR)) * (TLS.list.length - 1))); };
   box.addEventListener("pointerdown", (e) => { down = true; box.setPointerCapture(e.pointerId); go(e); });
@@ -1900,24 +1918,23 @@ function tlBuild() {
   ["dragover", "drop"].forEach((t) => addEventListener(t, (e) => { if (!drop.contains(e.target)) e.preventDefault(); }));
   $("#tvGoReal").onclick = () => sStage(2);
   $("#tvBack").onclick = () => sStage(1);
-  $("#tlReset").onclick = () => { RPD = RPD0; tlPrep(); tlHeadline(); tlUse(0, true); tlSay(TL_DROP0); $("#tlReset").hidden = true; };
-  if (!FOREST_B64) drop.hidden = true;
-  tlUse(0, false);
+  $("#tlSample").onclick = () => tlLoadText(SAMPLE_CSV, "가상 데이터 · test_timeseries_score 최종");
+  if (!SAMPLE_CSV) $("#tlSample").hidden = true;
+  const m = TV && TV.model; if (m) $("#tlModel").textContent = m === "model_leaf1.joblib" ? "min_samples_leaf=1 모델" : m.replace(".joblib", "");
 }
 // 단계 바꾸기. 2단계로 가면 타임라인을 처음부터 재생한다.
 const S1TXT = { sk: $("#tvSK").textContent, ss: $("#tvSS").innerHTML };
 function sStage(n) {
   SS.stage = n; $("#tvS").dataset.stage = n; $("#tvS").scrollTop = 0;
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
+  if (!RPD) { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓거나, <b>가상 데이터 넣어보기</b>를 눌러 보세요."; return; }
   tlHeadline(); requestAnimationFrame(() => tlUse(TLS.sc, true));
 }
 function tlHeadline() {
   const rows = RPD.rows, n = rows.length, ok = rows.filter((r) => r.ok).length, f = rows.filter((r) => r.pred[0] !== "NORMAL").length;
-  $("#tvSK").textContent = RPD.custom ? "넣은 운전 기록 · 모델이 이 자리에서 판정" : "운전 기록을 시간 순서대로";
+  $("#tvSK").textContent = "넣은 운전 기록 · 모델이 이 자리에서 판정";
   $("#tvSH").innerHTML = RPD.hasTruth ? `기록 ${n}개 중 <em>${ok}개</em>를 맞혔어요 <em>(${Math.round((ok / n) * 1000) / 10}%)</em>` : `기록 ${n}개 중 <em>${f}개</em>를 고장으로 봤어요`;
-  $("#tvSS").innerHTML = RPD.custom
-    ? `<b>${tlEsc(RPD.source)}</b>의 기록을 하나씩 모델에 넣어 판정했어요.` + (RPD.hasTruth ? "" : " 파일에 정답(Label) 열이 없어서, 맞혔는지는 빼고 모델 판정만 보여 줘요.")
-    : `칠러 운전 기록을 <b>10분마다 하나씩</b> 모델에 넣어 봤어요. 고장마다 <b>정상 2시간 + 고장 구간</b>을 한 장면으로 보여 줘요.` + (FOREST_B64 ? " 내 CSV 파일을 아래 칸에 끌어다 놓으면 그 기록으로 판정해요." : "");
+  $("#tvSS").innerHTML = `<b>${tlEsc(RPD.source)}</b>의 기록을 하나씩 모델에 넣어 판정했어요.` + (RPD.hasTruth ? "" : " 파일에 정답(Label) 열이 없어서, 맞혔는지는 빼고 모델 판정만 보여 줘요.");
 }
 const tlEsc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const LKEYS = ["NORMAL", "CONDENSER_FLOW", "NON_CONDENSABLES", "REFRIGERANT_LEAK"];
@@ -1947,6 +1964,14 @@ async function tlLoadFile(file) {
     tlSay("파일을 읽는 중…", "busy");
     const buf = await file.arrayBuffer(); let text;
     try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder("euc-kr").decode(buf); }
+    await tlLoadText(text, file.name);
+  } catch (e) { console.error(e); tlSay(`파일을 읽지 못했어요<small>${tlEsc(e.message || e)}</small>`, "err"); }
+}
+// CSV 글자 → 행마다 모델 판정 → 타임라인을 그 데이터로 바꾼다
+async function tlLoadText(text, name) {
+  const btn = $("#tlSample");
+  try {
+    btn.disabled = true;
     const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
     if (lines.length < 2) { tlSay("CSV에 기록이 없어요", "err"); return; }
     const head = csvSplit(lines[0]).map((h) => h.trim()), idx = (n) => head.findIndex((h) => h.toLowerCase() === n.toLowerCase());
@@ -1974,12 +1999,12 @@ async function tlLoadFile(file) {
       r.ok = r.truth ? p.label === r.truth[0] && (p.label === "NORMAL" || p.sl === r.truth[1]) : null;
       if (i % 50 === 49) { tlSay(`모델이 판정하는 중… <b>${i + 1}</b> / ${rows.length}`, "busy"); await new Promise((res) => setTimeout(res)); }
     }
-    RPD = { rows, source: file.name, custom: true };
+    RPD = { rows, source: name, custom: true };
     tlPrep(); tlHeadline(); tlUse(0, true);
     const note = [skip && `숫자가 아닌 ${skip}행 뺌`, lines.length - 1 > MAX && `앞 ${MAX}행만`, badLab && `정답을 못 읽은 ${badLab}행`].filter(Boolean).join(" · ");
-    tlSay(`<b>${tlEsc(file.name)}</b> · 기록 ${rows.length}개${note ? " · " + note : ""}<small>다른 CSV를 끌어다 놓으면 바꿔요</small>`, "loaded");
-    $("#tlReset").hidden = false;
+    tlSay(`<b>${tlEsc(name)}</b> · 기록 ${rows.length}개${note ? " · " + note : ""}<small>다른 CSV를 끌어다 놓으면 바꿔요</small>`, "loaded");
   } catch (e) { console.error(e); tlSay(`파일을 읽지 못했어요<small>${tlEsc(e.message || e)}</small>`, "err"); }
+  finally { btn.disabled = false; }
 }
 // 행마다 추가 요금(모델 판정 기준)을 쌓는다: 행 간격(10분) × 그 시각 단가
 function tlUse(k, play) {
@@ -2046,7 +2071,7 @@ setInterval(() => {
   if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; tlSeek(TLS.list.length - 1); return; }
   tlSeek(TLS.i + n);
 }, 50);
-if (RPD) tlBuild();
+if (FOREST_B64) tlBuild();
 
 /* ================= 다크 / 라이트 ================= */
 const THEMES = {
