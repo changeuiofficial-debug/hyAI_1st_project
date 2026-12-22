@@ -2920,8 +2920,9 @@ const S1TXT = { sk: $("#tvSK").textContent, ss: $("#tvSS").innerHTML };
 function sStage(n) {
   SS.stage = n; $("#tvS").dataset.stage = n; $("#tvS").scrollTop = 0;
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
-  if (!RPD) { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓거나, <b>가상 데이터 넣어보기</b>를 눌러 보세요."; return; }
-  tlHeadline(); requestAnimationFrame(() => tlUse(TLS.sc, true));
+  // 2단계에 들어올 때마다 비운 채로 시작한다: 모델 이름 + CSV 칸 + [가상 데이터 넣어보기]만
+  RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#tlTip").style.opacity = 0;
+  { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓거나, <b>가상 데이터 넣어보기</b>를 눌러 보세요."; }
 }
 function tlHeadline() {
   const rows = RPD.rows, n = rows.length, ok = rows.filter((r) => r.ok).length, f = rows.filter((r) => r.pred[0] !== "NORMAL").length;
