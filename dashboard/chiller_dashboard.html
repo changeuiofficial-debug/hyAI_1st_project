@@ -428,11 +428,11 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 /* 공장 관제 화면: 위 지표 6개, 가운데 센서 추이·확률, 아래 타임라인·실시간 기록 */
 #tvS[data-stage="2"][data-loaded]{gap:8px;padding-top:10px}
 #tvS[data-stage="2"][data-loaded] h2{font-size:clamp(20px,1.7vw,28px)}
-#tvS[data-stage="2"][data-loaded] .ss{display:none}
+#tvS[data-stage="2"][data-loaded] .ss,#tvS[data-stage="2"][data-loaded] .sk,#tvS[data-stage="2"][data-loaded] h2{display:none}
 #tvS[data-stage="2"][data-loaded] .sright{padding:10px 12px;gap:8px}
 #tvS[data-stage="2"][data-loaded] .tldrop{min-height:48px}
-.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) minmax(150px,1fr) auto;grid-template-areas:"k k k" "t t p" "c c l" "b b l";gap:8px;text-align:left}
-.fdk{grid-area:k;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(150px,1fr) minmax(150px,1fr);grid-template-areas:"b b b" "k k k" "t t p" "c c l";gap:8px;text-align:left}
+.fdk{grid-area:k;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .fk,.fp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);min-width:0}
 .fk{padding:8px 12px;display:flex;flex-direction:column;gap:1px}
 .fk>span{font-size:12px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
@@ -477,12 +477,11 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .flog th:first-child,.flog td:first-child{text-align:left}
 .flog td.l{font-weight:700;color:var(--ink)}
 .flog td.r{font-weight:800;text-align:center}
-.flog tr.ng td{background:color-mix(in srgb,var(--danger) 10%,transparent)}
-.flog tr.w td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.flog tr.f td{background:color-mix(in srgb,var(--warn) 8%,transparent)}
 .flog tr.new td{animation:fdRow .9s ease-out}
 @keyframes fdRow{from{background:color-mix(in srgb,var(--g500) 30%,transparent)}}
 @media (prefers-reduced-motion:reduce){.flog tr.new td{animation:none}}
-@media (max-width:1100px){.fd{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"k" "b" "t" "c" "p" "l"}.fdk{grid-template-columns:repeat(3,minmax(0,1fr))}.fd .fp{min-height:220px}.fbar{flex-wrap:wrap}}
+@media (max-width:1100px){.fd{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"b" "k" "t" "c" "p" "l"}.fdk{grid-template-columns:repeat(3,minmax(0,1fr))}.fd .fp{min-height:220px}.fbar{flex-wrap:wrap}}
 .tlhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .tldrop{flex:1 1 460px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 18px;border:2px dashed color-mix(in srgb,var(--g500) 65%,var(--line2));border-radius:14px;background:color-mix(in srgb,var(--g500) 6%,transparent);font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;text-align:center;line-height:1.45;transition:background .15s,border-color .15s}
 #tlDropT{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -784,9 +783,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
           <div class="fdk">
             <div class="fk"><span>시각 <i class="live" id="fkLive">수신 중</i></span><b id="fkT">–</b><small id="fkD"></small></div>
             <div class="fk"><span>모델 판정</span><b id="fkP">–</b><small id="fkC"></small></div>
-            <div class="fk"><span>실제 상태</span><b id="fkA">–</b><small id="fkO"></small></div>
-            <div class="fk"><span>지금까지 정확도</span><b id="fkR">–</b><small id="fkRn"></small></div>
-            <div class="fk"><span>고장으로 더 낸 전기요금 <i class="badge">잠정</i></span><b id="fkW">–</b><small>압축기 전력량 요금만, 기본요금·세금 제외</small></div>
+            <div class="fk"><span>실시간 추가요금 <i class="badge">잠정</i></span><b id="fkW">–</b><small>압축기 전력량 요금만, 기본요금·세금 제외</small></div>
             <div class="fk"><span>진행 <small id="tlNote"></small></span><b id="fkN">–</b><small><span class="fkbar"><i id="fkBar"></i></span></small></div>
           </div>
           <div class="fp fpT"><h4>물 온도 추이 <small>°C</small></h4><div class="fc"><canvas id="fcT"></canvas></div><div class="flg" id="flgT"></div></div>
@@ -795,10 +792,9 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
           <div class="fbar">
             <button class="tlplay" id="tlPlay" aria-label="재생"></button>
             <div class="tlsc" id="tlSc"></div>
-            <div class="tlerr" id="tlErr" aria-live="polite"></div>
           </div>
           <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
-            <div class="flog"><table><thead><tr><th>시각</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>실제</th><th>모델</th><th></th></tr></thead><tbody id="fLog"></tbody></table></div>
+            <div class="flog"><table><thead><tr><th>시각</th><th>냉수 입구</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>증발 용량</th><th>모델 판정</th><th>확신도</th></tr></thead><tbody id="fLog"></tbody></table></div>
           </div>
         </div>
       </div>
@@ -2996,7 +2992,6 @@ function tlPrep() {
   $("#tvS").dataset.loaded = "";
 }
 function tlBuild() {
-  $("#tlErr").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { TLS.playing = false; tlSeek(+b.dataset.i); } });
   $("#tlPlay").onclick = () => { if (TLS.i >= TLS.list.length - 1) tlSeek(0); TLS.playing = !TLS.playing; TLS.last = performance.now(); TLS.acc = 0; tlRender(); };
   new ResizeObserver(() => fdRender()).observe($(".fd"));
   // CSV 넣는 칸: 끌어다 놓거나, 누르면 파일 고르기
@@ -3037,7 +3032,7 @@ function sStage(n) {
   SS.stage = n; $("#tvS").dataset.stage = n; $("#tvS").scrollTop = 0;
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
   // 2단계에 들어올 때마다 비운 채로 시작한다: 모델 이름 + CSV 칸 + [가상 데이터 넣어보기]만
-  RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#fLog").innerHTML = ""; $("#tlErr").innerHTML = ""; TLS.errShown = null; TLS.logRpd = null;
+  RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#fLog").innerHTML = ""; TLS.logRpd = null;
   { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓아 보세요. 없으면 밑의 <b>칠러 센서 시계열 데이터(가상)</b> 아이콘을 끌어다 놓으면 돼요."; }
 }
 function tlHeadline() {
@@ -3149,7 +3144,6 @@ function tlSeek(i) { if (!TLS.list) return; TLS.i = Math.max(0, Math.min(TLS.lis
 function tlRender() {
   if (!RPD || !TLS.list || !TLS.cum.length) return;
   $("#tlPlay").classList.toggle("on", TLS.playing);
-  tlErrList();
   fdRender();
 }
 // 재생이 지나간 틀린 기록을 타임라인 밑에 쌓는다 (최근 것이 앞). 지금 위치가 틀린 기록이면 강조.
@@ -3201,12 +3195,10 @@ function fdLine(cv, ser, upto, frac = 0) {
   g.font = "600 10.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle"; g.lineWidth = 1;
   for (let t = 0; t <= 3; t++) { const v = lo + ((hi - lo) / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.textAlign = "right"; g.fillText(fdNum(v, hi - lo < 8 ? 1 : 0), PL - 5, yy); }
   g.textAlign = "center"; [0, Math.round((n - 1) / 2), n - 1].forEach((i) => g.fillText(tlHM(RPD.rows[L[i]].time), Math.min(W - 18, Math.max(PL + 14, x(i))), H - 6));
-  const f0 = L.findIndex((ri) => { const r = RPD.rows[ri]; return r.truth && r.truth[0] !== "NORMAL"; });
-  if (f0 > 0 && f0 <= upto) { g.strokeStyle = ink2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x(f0), PT); g.lineTo(x(f0), H - PB); g.stroke(); g.setLineDash([]); }
   // 아직 오지 않은 구간은 흐리게, 지나온 구간은 진하게
   vals.forEach((v, s) => {
     const col = ser[s][2];
-    g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i]));
+    g.strokeStyle = col; g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i]));
     g.stroke();
     g.fillStyle = col; g.beginPath(); g.arc(x(upto), y(v[upto]), 3.5, 0, 7); g.fill();
   });
@@ -3220,12 +3212,6 @@ function fdRender() {
   $("#fkT").textContent = tlHM(t); $("#fkD").textContent = `${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`;
   $("#fkP").textContent = tlLab(r.pred[0], r.pred[1]); $("#fkP").style.color = tlCol(r.pred[0], r.pred[1]);
   $("#fkC").textContent = `확신도 ${Math.round(r.pred[2] * 100)}%`;
-  if (r.truth) {
-    $("#fkA").textContent = tlLab(...r.truth); $("#fkA").style.color = tlCol(...r.truth);
-    $("#fkO").innerHTML = r.ok ? '<em class="ok">✓ 맞힘</em>' : r.pred[0] !== r.truth[0] ? '<em class="ng">✗ 고장 종류가 틀림</em>' : '<em class="w">△ 단계만 틀림</em>';
-  } else { $("#fkA").textContent = "–"; $("#fkA").style.color = ""; $("#fkO").textContent = "파일에 정답(Label)이 없어요"; }
-  let ok = 0, j = 0; for (let k = 0; k <= i; k++) { const o = RPD.rows[L[k]].ok; if (o != null) { j++; if (o) ok++; } }
-  $("#fkR").textContent = j ? `${((ok / j) * 100).toFixed(1)}%` : "–"; $("#fkRn").textContent = j ? `${j}개 중 ${ok}개 맞힘` : "정답이 없어 셀 수 없어요";
   const [lo, hi] = TLS.cum[i]; $("#fkW").textContent = hi < 0.5 ? "₩0" : `₩${won(Math.round(lo))} ~ ${won(Math.round(hi))}`;
   $("#fkN").textContent = `${i + 1} / ${L.length}`; $("#fkBar").style.width = `${((i + 1) / L.length) * 100}%`;
   // 새 기록이 들어오면 시각 타일 테두리가 잠깐 밝아진다
@@ -3250,12 +3236,11 @@ function fdLive() {
 // 실시간 기록 표: 새로 지나간 기록만 위에 한 줄씩 붙인다 (뒤로 옮기거나 장면을 바꾸면 다시 그림)
 function fdLog(i) {
   const tb = $("#fLog"), L = TLS.list, same = TLS.logSc === TLS.sc && TLS.logRpd === RPD;
-  const fT = fdFi("TEO"), fC = fdFi("TCO"), fK = fdFi("Cond_Capacity");
+  const fI = fdFi("TEI"), fT = fdFi("TEO"), fC = fdFi("TCO"), fK = fdFi("Cond_Capacity"), fE = fdFi("Evap_Capacity");
   const row = (k, anim) => {
-    const r = RPD.rows[L[k]], bad = r.ok === false, kind = bad && r.pred[0] !== r.truth[0];
-    return `<tr class="${bad ? (kind ? "ng" : "w") : ""}${anim ? " new" : ""}"><td>${tlHM(r.time)}</td><td>${fdNum(r.x[fT])}</td><td>${fdNum(r.x[fC])}</td><td>${fdNum(r.x[fK])}</td>`
-      + `<td style="color:${r.truth ? tlCol(...r.truth) : ""}">${r.truth ? tlLab(...r.truth) : "–"}</td><td class="l" style="color:${tlCol(r.pred[0], r.pred[1])}">${tlLab(r.pred[0], r.pred[1])}</td>`
-      + `<td class="r" style="color:${r.ok == null ? "" : r.ok ? "var(--g400)" : kind ? "var(--danger)" : "var(--warn)"}">${r.ok == null ? "" : r.ok ? "✓" : kind ? "✗" : "△"}</td></tr>`;
+    const r = RPD.rows[L[k]], f = r.pred[0] !== "NORMAL";
+    return `<tr class="${f ? "f" : ""}${anim ? " new" : ""}"><td>${tlHM(r.time)}</td><td>${fdNum(r.x[fI])}</td><td>${fdNum(r.x[fT])}</td><td>${fdNum(r.x[fC])}</td><td>${fdNum(r.x[fK])}</td><td>${fdNum(r.x[fE])}</td>`
+      + `<td class="l" style="color:${tlCol(r.pred[0], r.pred[1])}">${tlLab(r.pred[0], r.pred[1])}</td><td>${Math.round(r.pred[2] * 100)}%</td></tr>`;
   };
   const MAX = 80;
   if (same && i > TLS.logN && i - TLS.logN <= 8) {
