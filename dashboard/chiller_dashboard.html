@@ -326,6 +326,9 @@ html[data-theme=light] .card,html[data-theme=light] .chain{box-shadow:0 2px 12px
 .sideL .chain .vtext .big{font-size:17px}
 header{zoom:var(--zh)}
 .drawer-btn{font-size:15px;padding:6px 14px}
+footer .date{font-size:15px;font-weight:700;gap:8px;border:1px solid var(--line2);background:rgba(20,26,22,.8);border-radius:999px;padding:3px 4px 3px 14px}
+footer .date input{font-size:14px;border-radius:999px;padding:4px 10px}
+html[data-theme=light] footer .date{background:rgba(255,255,255,.8)}
 .foot-note{font-size:14px}
 footer{height:34px;bottom:8px}
 .toast{bottom:74px!important}
@@ -694,7 +697,6 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
   <div class="status" id="topStatus" role="status" aria-live="polite"><i class="ok"></i><svg class="ic" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3z" fill="currentColor"/><path d="M12 10v5M12 17.6v.4" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg><span>정상 운전 중</span></div>
   <div class="hright">
     <div class="mode" id="modeSw" role="tablist"><button data-m="interactive" class="on">상호작용</button><button data-m="replay">리플레이</button></div>
-    <label class="date">기준 날짜 <input type="date" id="date"></label>
     <button class="theme-btn" id="themeBtn" aria-label="화면 밝기 바꾸기"></button>
     <button class="btn-white" id="reset">초기화</button>
   </div>
@@ -858,7 +860,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
 </main>
 
 <footer>
-  <button class="drawer-btn" data-d="dAll">계산 근거 <b id="fbSeason"></b><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6.5l3-3 3 3"/></svg></button>
+  <label class="date">기준 날짜 <input type="date" id="date"></label>
   <span class="foot-note">압축기 전력량 요금만 · 기본요금·세금 제외</span>
 </footer>
 <div class="drawer" id="dAll"><div id="d24"></div><div id="dPrice" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)"></div><div id="dKw" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)"></div></div>
@@ -2396,7 +2398,7 @@ function renderDrawers(cost) {
   const season = seasonOf(S.date), bands = bandsOf(S.date), hourNow = new Date().getHours(), bandNow = bands[hourNow];
   const days = new Date(S.date.getFullYear(), S.date.getMonth() + 1, 0).getDate();
   const wk = ["일", "월", "화", "수", "목", "금", "토"][S.date.getDay()];
-  $("#fbSeason").textContent = `${season} · 24시간 운용`;
+  // ('계산 근거' 버튼은 없앰: 그 자리에 기준 날짜)
   $("#d24").innerHTML = `<h5>24시간 운용</h5><p>냉동 창고 칠러는 <b>24시간 365일</b> 운전한다고 가정합니다. 평균 부하 기준입니다.</p>
     <div class="formula">하루 = Σ(24시간 각각의 추가 전력 × 그 시간대 단가)<br>한 달 = 하루 × 그 달 일수 (<b>${days}일</b>)</div>
     <p class="small">그래서 하루·한 달 요금에는 '잠정' 배지를 붙입니다. 시간대표(경·중간·최대부하가 몇 시인지)를 한전 표와 아직 대조하지 못했습니다.</p>`;
