@@ -282,7 +282,7 @@ with tab_score:
                         st.dataframe(table, width="stretch", hide_index=True)
             st.caption("겹마다 유형 모델과 심각도 모델을 새로 학습했고, 시험 CSV는 쓰지 않았습니다.")
 
-# 하이퍼파라미터를 바꿔 유형·심각도 모델을 새로 학습하고, 교차검증·시험 점수를 그래프로 비교한다.
+# 하이퍼파라미터를 바꿔 유형·심각도 모델을 새로 학습하고 점수를 그래프로 비교한다. 교차검증은 버전 비교에서만 한다.
 with tab_tune:
     import matplotlib.pyplot as plt
 
@@ -300,7 +300,8 @@ with tab_tune:
 
     st.write(
         "하이퍼파라미터를 바꿔 유형 모델과 심각도 모델을 새로 학습하고 점수를 비교합니다. "
-        "설정은 학습 CSV 교차검증 점수로 고르고, 시험 CSV 점수는 참고로만 봅니다. 저장된 모델은 바뀌지 않습니다."
+        "버전 비교는 학습 CSV 교차검증 점수와 시험 CSV 점수를, 하나씩 바꾸기는 시험 CSV 점수만 보여 줍니다. "
+        "저장된 모델은 바뀌지 않습니다."
     )
     st.caption("현재 모델 설정: " + ", ".join(f"{key}={value_text(value)}" for key, value in BASE_PARAMS.items()))
 
@@ -326,6 +327,8 @@ with tab_tune:
                 key="tune_presets",
             )
             ready = len(presets.dropna()) > 0
+            folds = st.slider("교차검증 겹 수", min_value=2, max_value=10, value=3)
+            metric = st.selectbox("그래프에 그릴 점수", SCORE_NAMES, index=2)
         else:
             param = st.selectbox("바꿀 하이퍼파라미터", list(PARAM_CHOICES), format_func=lambda key: PARAM_CHOICES[key]["name"])
             options = PARAM_CHOICES[param]["values"]
@@ -342,8 +345,6 @@ with tab_tune:
             if param != "max_features":
                 fixed["max_features"] = st.selectbox("max_features", ["sqrt", "log2", 0.5, 1.0], index=0)
             ready = bool(chosen)
-        folds = st.slider("교차검증 겹 수", min_value=2, max_value=10, value=3)
-        metric = st.selectbox("그래프에 그릴 점수", SCORE_NAMES, index=2)
         run = st.button("비교 실행", type="primary", disabled=not ready)
 
     if run:
@@ -355,13 +356,23 @@ with tab_tune:
             xlabel = "버전"
         else:
             order = [value for value in options if value in chosen]
-            result = run_sweep(train_rows, test_rows, param, order, fixed=fixed, n_folds=folds, progress=report)
+            result = run_sweep(train_rows, test_rows, param, order, fixed=fixed, progress=report)
             result = result.rename(columns={"값": "이름"})
             xlabel = PARAM_CHOICES[param]["name"]
+            folds = 0
         bar.empty()
-        st.session_state["tune_result"] = {"table": result, "folds": folds, "xlabel": xlabel, "bars": mode.startswith("버전")}
+        st.session_state["tune_result"] = {
+            "table": result,
+            "folds": folds,
+            "xlabel": xlabel,
+            "bars": mode.startswith("버전"),
+            "n_test": len(test_rows),
+        }
 
     saved = st.session_state.get("tune_result")
+    # 다른 비교 방식에서 만든 결과는 보여 주지 않는다.
+    if saved and saved["bars"] != mode.startswith("버전"):
+        saved = None
     with right:
         if not saved:
             st.info("왼쪽에서 비교할 설정을 정한 뒤 비교 실행을 누르세요. 설정 하나당 수 초에서 수십 초가 걸립니다.")
@@ -386,37 +397,68 @@ with tab_tune:
                 low = min((table[f"CV {metric} 평균"] - table[f"CV {metric} 표준편차"]).min(), table[f"시험 {metric}"].min())
                 ax.set_ylim(max(0.0, low - 0.02), 1.0)
             else:
-                ax.errorbar(
-                    x,
-                    table[f"CV {metric} 평균"],
-                    yerr=table[f"CV {metric} 표준편차"],
-                    marker="o",
-                    capsize=4,
-                    color="#3d6f99",
-                    label=f"교차검증 {saved['folds']}겹 (평균 ± 표준편차)",
-                )
-                ax.plot(x, table[f"시험 {metric}"], marker="s", linestyle="--", color="#e08a3c", label="시험 CSV (참고)")
-                for index, mark in enumerate(table["현재 설정"]):
-                    if mark:
-                        ax.axvline(index, color="#999999", linestyle=":", linewidth=1)
+                # 정확도를 틀린 행 수로 바꿔 0부터 시작하는 누적 막대로 그린다.
+                n_test = saved["n_test"]
+                fault_wrong = ((1 - table["시험 유형 정확도"]) * n_test).round().astype(int)
+                all_wrong = ((1 - table["시험 유형+심각도 정확도"]) * n_test).round().astype(int)
+                severity_wrong = all_wrong - fault_wrong
+                ax.bar(x, fault_wrong, width=0.5, color="#3d6f99", edgecolor="white", label="고장 유형을 틀림")
+                ax.bar(x, severity_wrong, width=0.5, bottom=fault_wrong, color="#e08a3c", edgecolor="white", label="유형은 맞고 심각도만 틀림")
+                for index, count in enumerate(all_wrong):
+                    ax.annotate(f"{count}행", (index, count), xytext=(0, 4), textcoords="offset points", ha="center")
+                ax.set_ylim(0, max(all_wrong.max(), 1) * 1.15)
+                ax.yaxis.get_major_locator().set_params(integer=True)
             ax.set_xticks(x, tick_names, fontsize=8 if saved["bars"] else 10)
             ax.set_xlabel(saved["xlabel"])
-            ax.set_ylabel(metric)
-            ax.set_title(f"{saved['xlabel']}별 {metric}")
+            if saved["bars"]:
+                ax.set_ylabel(metric)
+                ax.set_title(f"{saved['xlabel']}별 {metric}")
+            else:
+                ax.set_ylabel(f"틀린 행 수 (시험 {saved['n_test']}행 중)")
+                ax.set_title(f"{saved['xlabel']}별 틀린 행 수 (적을수록 좋음)")
+                ax.set_axisbelow(True)
             ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.28 if saved["bars"] else -0.2), ncol=2)
             ax.grid(axis="y", alpha=0.3)
             fig.tight_layout()
             st.pyplot(fig)
             plt.close(fig)
 
-            best = table[f"CV {metric} 평균"].idxmax()
-            st.write(
-                f"교차검증 {metric}이 가장 높은 설정은 **{table.loc[best, '이름']}** "
-                f"({table.loc[best, f'CV {metric} 평균']:.4f})입니다. "
-                "설정 사이 차이가 표준편차보다 작으면 실제 차이로 보기 어렵습니다."
-            )
+            if not saved["bars"]:
+                # 시험 점수 4개를 한 번에 보는 색 표. 색은 이번 비교 안에서 가장 낮은 점수와 높은 점수를 기준으로 정한다.
+                grid = table[[f"시험 {name}" for name in SCORE_NAMES]].round(4).to_numpy().T
+                low, high = grid.min(), grid.max()
+                fig, ax = plt.subplots(figsize=(8, 3.4))
+                # 가장 진한 색에서도 글자가 읽히도록 Blues 의 일부 구간만 쓴다.
+                ax.imshow(0.05 + 0.75 * (grid - low) / max(high - low, 1e-9), cmap="Blues", vmin=0, vmax=1, aspect="auto")
+                for row, column in np.ndindex(grid.shape):
+                    dark = (grid[row, column] - low) / max(high - low, 1e-9) > 0.6
+                    ax.text(column, row, f"{grid[row, column]:.4f}", ha="center", va="center", color="white" if dark else "#222222")
+                ax.set_xticks(x, tick_names)
+                ax.set_yticks(range(len(SCORE_NAMES)), SCORE_NAMES)
+                ax.tick_params(length=0)
+                ax.set_xlabel(saved["xlabel"])
+                ax.set_title(f"{saved['xlabel']}별 시험 점수 (진할수록 높음)")
+                fig.tight_layout()
+                st.pyplot(fig)
+                plt.close(fig)
+                st.caption("색은 이번에 비교한 점수끼리의 상대적인 차이입니다. 색 차이가 커 보여도 숫자를 함께 확인하세요.")
+
             columns = ["이름", "설정", "현재 설정"]
-            columns += [f"CV {name} 평균" for name in SCORE_NAMES] + [f"CV {name} 표준편차" for name in SCORE_NAMES]
+            if saved["folds"]:
+                best = table[f"CV {metric} 평균"].idxmax()
+                st.write(
+                    f"교차검증 {metric}이 가장 높은 설정은 **{table.loc[best, '이름']}** "
+                    f"({table.loc[best, f'CV {metric} 평균']:.4f})입니다. "
+                    "설정 사이 차이가 표준편차보다 작으면 실제 차이로 보기 어렵습니다."
+                )
+                columns += [f"CV {name} 평균" for name in SCORE_NAMES] + [f"CV {name} 표준편차" for name in SCORE_NAMES]
+            else:
+                names = ", ".join(table.loc[all_wrong == all_wrong.min(), "이름"])
+                st.write(
+                    f"시험 {saved['n_test']}행 중 틀린 행이 가장 적은 값은 **{names}** ({all_wrong.min()}행)입니다. "
+                    "시험 CSV로 한 번 채점한 점수라 작은 차이는 우연일 수 있고, "
+                    "이 점수로 설정을 고르면 성능이 실제보다 좋게 보일 수 있습니다."
+                )
             columns += [f"시험 {name}" for name in SCORE_NAMES] + ["걸린 시간(초)"]
             st.dataframe(table[columns].round(4), width="stretch", hide_index=True)
             st.download_button(

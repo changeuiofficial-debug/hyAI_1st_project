@@ -5,10 +5,10 @@
 - 버전 비교: PRESETS 에 적어 둔 몇 가지 설정(n_estimators, min_samples_leaf 조합)을 나란히 비교합니다.
   값은 이 파일의 PRESETS 를 고치거나, 화면의 표에서 바로 고칠 수 있습니다.
 - 하나씩 바꾸기: 하이퍼파라미터 하나만 여러 값으로 바꾸고, 나머지는 고정합니다.
-설정마다 유형 모델과 심각도 모델을 train.py 와 같은 방법으로 학습하고 아래 두 가지로 채점합니다.
+설정마다 유형 모델과 심각도 모델을 train.py 와 같은 방법으로 학습하고 아래처럼 채점합니다.
 
-- 교차검증: 학습 CSV만 K겹으로 나눠 채점합니다. 설정을 고를 때는 이 점수를 봅니다.
-- 시험 CSV: 참고용입니다. 시험 점수를 보고 설정을 고르면 시험 점수가 실제보다 좋게 나올 수 있습니다.
+- 교차검증: 버전 비교에서만 합니다. 학습 CSV만 K겹으로 나눠 채점하고, 설정을 고를 때는 이 점수를 봅니다.
+- 시험 CSV: 두 방식 모두 계산하는 참고용 점수입니다. 시험 점수를 보고 설정을 고르면 시험 점수가 실제보다 좋게 나올 수 있습니다.
 
 저장된 outputs/model.joblib 은 바꾸지 않습니다.
 """
@@ -104,13 +104,16 @@ def run_settings(
 ) -> pd.DataFrame:
     """(이름, 바꿀 하이퍼파라미터) 목록을 받아 설정마다 교차검증 점수(평균·표준편차)와 시험 점수를 계산한다.
 
+    n_folds 가 0이면 교차검증을 하지 않고 시험 점수만 계산한다.
     모든 설정이 같은 겹 나누기를 쓰므로 점수 차이는 설정 차이에서만 나온다.
     progress(완료 비율, 설명) 를 주면 진행 상황을 알려 준다.
     """
     train = train.reset_index(drop=True)
     train["SL"] = train["SL"].astype(int)
-    strata = stage_keys(train["Label"], train["SL"])
-    splits = list(StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=SEED).split(train, strata))
+    splits = []
+    if n_folds:
+        strata = stage_keys(train["Label"], train["SL"])
+        splits = list(StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=SEED).split(train, strata))
 
     total = len(settings) * (n_folds + 1)
     done = 0
@@ -129,7 +132,7 @@ def run_settings(
             progress(done / total, f"{name} 시험 CSV")
 
         row = {"이름": name, "설정": ", ".join(f"{key}={value_text(value)}" for key, value in overrides.items())}
-        for score in SCORE_NAMES:
+        for score in SCORE_NAMES if fold_scores else []:
             by_fold = np.array([scores[score] for scores in fold_scores])
             row[f"CV {score} 평균"] = float(by_fold.mean())
             row[f"CV {score} 표준편차"] = float(by_fold.std(ddof=1)) if n_folds > 1 else 0.0
@@ -159,11 +162,10 @@ def run_sweep(
     param: str,
     values: list,
     fixed: dict | None = None,
-    n_folds: int = 3,
     progress=None,
 ) -> pd.DataFrame:
-    """param 하나를 values 로 바꿔 가며 비교한다. fixed 에는 고정할 다른 하이퍼파라미터를 넣는다."""
+    """param 하나를 values 로 바꿔 가며 시험 CSV 점수를 비교한다(교차검증 없음). fixed 에는 고정할 다른 하이퍼파라미터를 넣는다."""
     fixed = dict(fixed or {})
     settings = [(value_text(value), {**fixed, param: value}) for value in values]
-    table = run_settings(train, test, settings, n_folds=n_folds, progress=progress)
+    table = run_settings(train, test, settings, n_folds=0, progress=progress)
     return table.rename(columns={"이름": "값"})

@@ -21,7 +21,7 @@
 **준비물**: Windows PowerShell, [uv](https://docs.astral.sh/uv/) (파이썬 3.13은 uv가 자동으로 받습니다)
 
 ```powershell
-cd "D:\claude\1차 프로젝트\hyAI_1st_project"
+cd hyAI_1st_project                  # 프로젝트 폴더로 이동 (예: cd "C:\...\hyAI_1st_project")
 uv sync                              # 가상환경 만들기 (처음 한 번)
 uv run python -m src.diagnose        # 시험 데이터 800행 진단
 uv run python -m src.evaluate_rf     # 유형별·심각도별 점수와 교차검증
@@ -54,7 +54,8 @@ hyAI_1st_project/
 │   ├── tuning.py          # 하이퍼파라미터 비교
 │   ├── cost.py            # 고장별 추가 전기요금 계산
 │   └── ...                # 설정, 모델, 그림 (상세설명 7장)
-├── dataset/          # train/train.csv 3,200행, test/test.csv 800행
+├── dataset/          # train/train.csv 3,200행, test/test.csv 800행,
+│                     # allocation.csv (유형·심각도별로 학습/시험에 몇 행씩 갔는지)
 ├── outputs/          # 모델 파일, 점수, 그림, rf_eval/ 상세 평가 결과
 ├── assets/           # 냉동기 그림
 ├── html/             # 별도 HTML 페이지
