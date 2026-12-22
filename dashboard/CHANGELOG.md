@@ -5,6 +5,11 @@
 
 ## 2026-12-22
 
+### 시간 순서 리플레이를 새 test_timeseries_score.csv로 다시 만듦
+- `replay_data/test_timeseries_score.csv`를 새로 받은 파일로 바꾸고 `replay.json`을 다시 만듦 (모델은 그대로 `model_leaf1.joblib`).
+- 새 파일은 행·시각·정답(Label·SL·phase)이 같고, 숫자를 소수 6자리로 줄인 것 말고 실제로 바뀐 값은 2행뿐: 1월 6일 14:20 TEO 3.44→4.44, Cond_Capacity 66.0→80.0 / 14:30 resid_TWCD 0.148→0.048.
+- 결과는 그대로 336/349. 틀린 13행도 같음 (14:20 '정상(조치 후)'을 여전히 응축기 SL1로 봄).
+
 ### 리플레이를 model_leaf1.joblib(min_samples_leaf=1)로 다시 평가
 - `precompute_test.py`, `precompute_replay.py`가 `outputs/model_leaf1.joblib`을 씀 (없으면 `model.joblib`). 결과 파일에 쓴 모델 이름을 남기고, 화면 머리글에 "min_samples_leaf=1 모델"로 표시.
 - 시험 800개: 고장 종류 795/800(그대로), 종류+단계 **789/800 (98.6%)** ← 786. 빨강(종류 틀림) 5개 그대로, 주황(단계만 틀림) 9개 → **6개**.
