@@ -24,6 +24,11 @@ sys.path.insert(0, str(REPO))
 from src.config import DATA_PATH, FEATURE_COLUMNS, MODEL_PATH  # noqa: E402
 from src.model_rf import predict_frame  # noqa: E402
 
+# 리플레이에 쓰는 모델: min_samples_leaf=1로 학습한 outputs/model_leaf1.joblib (없으면 기본 model.joblib)
+REPLAY_MODEL = REPO / "outputs" / "model_leaf1.joblib"
+if not REPLAY_MODEL.exists():
+    REPLAY_MODEL = MODEL_PATH
+
 KEEP = FEATURE_COLUMNS + ["kW", "COP"]
 
 
@@ -49,7 +54,7 @@ def main(csv_path: Path):
 
     keys = [nearest(a, b) for a, b in zip(rows["TEI"], rows["TCI"])]
 
-    bundle = joblib.load(MODEL_PATH)
+    bundle = joblib.load(REPLAY_MODEL)
     pred = predict_frame(bundle["fault_model"], bundle["severity_model"], rows[FEATURE_COLUMNS])
 
     out_rows = []
@@ -77,6 +82,7 @@ def main(csv_path: Path):
         "normals": {k: normals[k] for k in sorted(set(keys))},
         "rows": out_rows,
         "accuracy": round(hit / len(rows), 4),
+        "model": REPLAY_MODEL.name,
     }
     dst = HERE / "replay.json"
     dst.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

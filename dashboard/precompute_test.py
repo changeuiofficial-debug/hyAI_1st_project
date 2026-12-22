@@ -23,6 +23,11 @@ sys.path.insert(0, str(REPO))
 from src.config import FEATURE_COLUMNS, FEATURE_KO, MODEL_PATH, SEED, TEST_CSV, TRAIN_CSV  # noqa: E402
 from src.model_rf import predict_frame  # noqa: E402
 
+# 리플레이에 쓰는 모델: min_samples_leaf=1로 학습한 outputs/model_leaf1.joblib (없으면 기본 model.joblib)
+REPLAY_MODEL = REPO / "outputs" / "model_leaf1.joblib"
+if not REPLAY_MODEL.exists():
+    REPLAY_MODEL = MODEL_PATH
+
 CLASSES = ["NORMAL", "CONDENSER_FLOW", "NON_CONDENSABLES", "REFRIGERANT_LEAK"]
 
 
@@ -33,7 +38,7 @@ def op_key(tei, tci):
 def main():
     test = pd.read_csv(TEST_CSV)
     train = pd.read_csv(TRAIN_CSV)
-    bundle = joblib.load(MODEL_PATH)
+    bundle = joblib.load(REPLAY_MODEL)
     pred = predict_frame(bundle["fault_model"], bundle["severity_model"], test)
     cls_idx = [pred["fault_classes"].index(c) for c in CLASSES]
 
@@ -73,6 +78,7 @@ def main():
     imp = pd.read_csv(REPO / "outputs" / "feature_importance_by_fault.csv", index_col=0, encoding="utf-8-sig")
     out = {
         "source": "dataset/test/test.csv",
+        "model": REPLAY_MODEL.name,
         "classes": CLASSES,
         "features": FEATURE_COLUMNS,
         "featureKo": [FEATURE_KO[c] for c in FEATURE_COLUMNS],
@@ -88,6 +94,7 @@ def main():
     dst = HERE / "test_replay.json"
     dst.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"저장: {dst} ({dst.stat().st_size / 1024:.0f} KB) · {len(test)}행")
+    print("모델:", REPLAY_MODEL.name)
     print(f"고장 종류 맞음 {loc_ok}/{len(test)} · 종류+단계 맞음 {sl_ok}/{len(test)}")
     for r in rows:
         if r["t"] != r["p"]:
