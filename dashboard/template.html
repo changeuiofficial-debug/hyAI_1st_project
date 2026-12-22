@@ -440,6 +440,13 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .fk .badge{font-style:normal}
 .fkbar{display:block;height:7px;margin-top:6px;border-radius:99px;background:var(--line2);overflow:hidden}
 .fkbar i{display:block;height:100%;width:0;background:var(--g500);transition:width .2s}
+.fkbar.nx{height:3px;margin-top:4px}.fkbar.nx i{transition:none;background:var(--ink3)}
+.live{font-style:normal;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--danger);letter-spacing:.02em}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:livePulse 1s ease-in-out infinite}
+.live.off{color:var(--ink3)}.live.off::before{animation:none}
+@keyframes livePulse{50%{opacity:.25}}
+.fk.tick{border-color:color-mix(in srgb,var(--g500) 70%,var(--line))}
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
 .fp{padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:0}
 .fp h4{font-size:13.5px;font-weight:800;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
 .fp h4 small{font-size:11.5px;font-weight:600;color:var(--ink3);overflow:hidden;text-overflow:ellipsis}
@@ -772,7 +779,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         </div>
         <div class="fd tlv">
           <div class="fdk">
-            <div class="fk"><span>시각</span><b id="fkT">–</b><small id="fkD"></small></div>
+            <div class="fk"><span>시각 <i class="live" id="fkLive">수신 중</i></span><b id="fkT">–</b><small><span id="fkD"></span><span class="fkbar nx"><i id="fkNext"></i></span></small></div>
             <div class="fk"><span>모델 판정</span><b id="fkP">–</b><small id="fkC"></small></div>
             <div class="fk"><span>실제 상태</span><b id="fkA">–</b><small id="fkO"></small></div>
             <div class="fk"><span>지금까지 정확도</span><b id="fkR">–</b><small id="fkRn"></small></div>
@@ -790,7 +797,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
             <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
             <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
           </div>
-          <div class="fp fpl"><h4>실시간 기록 <small>10분마다 한 줄씩</small></h4>
+          <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
             <div class="flog"><table><thead><tr><th>시각</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>실제</th><th>모델</th><th></th></tr></thead><tbody id="fLog"></tbody></table></div>
           </div>
         </div>
@@ -2227,7 +2234,7 @@ const FD_T = [["TEI", "냉수 입구", "#7CC4FF"], ["TEO", "냉수 출구", "#2F
 const FD_C = [["Cond_Capacity", "응축기 용량", "#3EDC8C"], ["Evap_Capacity", "증발기 용량", "#4EA8FF"]];
 const fdFi = (k) => TV.features.indexOf(k);
 const fdNum = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : "–");
-function fdLine(cv, ser, upto) {
+function fdLine(cv, ser, upto, frac = 0) {
   const box = cv.parentElement, W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
   const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
@@ -2246,10 +2253,15 @@ function fdLine(cv, ser, upto) {
   vals.forEach((v, s) => {
     const col = ser[s][2];
     g.strokeStyle = col; g.lineWidth = 1.2; g.globalAlpha = 0.14; g.beginPath(); v.forEach((a, i) => g[i ? "lineTo" : "moveTo"](x(i), y(a))); g.stroke();
-    g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i])); g.stroke();
-    g.fillStyle = col; g.beginPath(); g.arc(x(upto), y(v[upto]), 3.5, 0, 7); g.fill();
+    g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i]));
+    // 다음 기록이 들어오는 중: 선이 다음 값 쪽으로 조금씩 자란다
+    const nx = upto + 1 < n && frac > 0 ? [x(upto) + (x(upto + 1) - x(upto)) * frac, y(v[upto]) + (y(v[upto + 1]) - y(v[upto])) * frac] : [x(upto), y(v[upto])];
+    g.lineTo(nx[0], nx[1]); g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(nx[0], nx[1], 3.5, 0, 7); g.fill();
+    if (frac > 0) { g.globalAlpha = 0.25 * (1 - frac); g.beginPath(); g.arc(nx[0], nx[1], 4 + 8 * frac, 0, 7); g.fill(); g.globalAlpha = 1; }
   });
-  g.strokeStyle = ink2; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x(upto), PT); g.lineTo(x(upto), H - PB); g.stroke(); g.globalAlpha = 1;
+  const cx = upto + 1 < n ? x(upto) + (x(upto + 1) - x(upto)) * frac : x(upto);
+  g.strokeStyle = ink2; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(cx, PT); g.lineTo(cx, H - PB); g.stroke(); g.globalAlpha = 1;
   return vals.map((v) => v[upto]);
 }
 function fdRender() {
@@ -2266,9 +2278,11 @@ function fdRender() {
   $("#fkR").textContent = j ? `${((ok / j) * 100).toFixed(1)}%` : "–"; $("#fkRn").textContent = j ? `${j}개 중 ${ok}개 맞힘` : "정답이 없어 셀 수 없어요";
   const [lo, hi] = TLS.cum[i]; $("#fkW").textContent = hi < 0.5 ? "₩0" : `₩${won(Math.round(lo))} ~ ${won(Math.round(hi))}`;
   $("#fkN").textContent = `${i + 1} / ${L.length}`; $("#fkBar").style.width = `${((i + 1) / L.length) * 100}%`;
+  // 새 기록이 들어오면 시각 타일 테두리가 잠깐 밝아진다
+  if (TLS.fdLast !== i) { TLS.fdLast = i; const tk = $("#fkT").parentElement; tk.classList.add("tick"); clearTimeout(TLS.tickT); TLS.tickT = setTimeout(() => tk.classList.remove("tick"), 350); }
   // 센서 추이 두 개
   [["#fcT", "#flgT", FD_T], ["#fcC", "#flgC", FD_C]].forEach(([c, lg, ser]) => {
-    const now = fdLine($(c), ser, i) || [];
+    const now = fdLine($(c), ser, i, TLS.playing ? TLS.acc / TL_STEP : 0) || [];
     $(lg).innerHTML = ser.map(([, name, col], s) => `<span><i style="background:${col}"></i>${name} <b>${fdNum(now[s])}</b></span>`).join("");
   });
   // 모델이 본 확률
@@ -2276,6 +2290,15 @@ function fdRender() {
   if (!pb.children.length) pb.innerHTML = LKEYS.map((k, c) => `<div data-k="${k}"><span>${TC.ko[c]}</span><span class="bar"><i style="background:${c ? TC.col[c] : "var(--g500)"}"></i></span><b></b></div>`).join("");
   pb.querySelectorAll("div[data-k]").forEach((d) => { const v = r.prob ? r.prob[d.dataset.k] || 0 : d.dataset.k === r.pred[0] ? r.pred[2] : 0; d.querySelector("i").style.width = `${v * 100}%`; d.querySelector("b").textContent = `${Math.round(v * 100)}%`; d.classList.toggle("on", d.dataset.k === r.pred[0]); });
   fdLog(i);
+}
+// 기록과 기록 사이: 그래프 끝을 다음 값 쪽으로 늘리고, 수신 표시·다음 기록까지 막대를 움직인다
+function fdLive(frac) {
+  if (!RPD || !TLS.list || !("loaded" in $("#tvS").dataset)) return;
+  const on = TLS.playing && TLS.i < TLS.list.length - 1;
+  $("#fkLive").classList.toggle("off", !on); $("#fkLive").textContent = on ? "수신 중" : TLS.i >= TLS.list.length - 1 ? "수신 끝" : "일시정지";
+  $("#fkNext").style.width = `${on ? frac * 100 : 0}%`;
+  fdLine($("#fcT"), FD_T, Math.min(TLS.i, TLS.list.length - 1), on ? frac : 0);
+  fdLine($("#fcC"), FD_C, Math.min(TLS.i, TLS.list.length - 1), on ? frac : 0);
 }
 // 실시간 기록 표: 새로 지나간 기록만 위에 한 줄씩 붙인다 (뒤로 옮기거나 장면을 바꾸면 다시 그림)
 function fdLog(i) {
@@ -2298,14 +2321,22 @@ function fdLog(i) {
   }
   TLS.logN = i; TLS.logSc = TLS.sc; TLS.logRpd = RPD;
 }
-// 0.25초에 한 기록. '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
+// 1초에 한 기록(= 운전 10분). 기록과 기록 사이 1초 동안은 그래프 선이 다음 값 쪽으로 이어지고 '수신 중' 막대가 찬다.
+// '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
+const TL_STEP = 1000;
 setInterval(() => {
-  if (S.mode !== "replay" || !tvSimple() || !RPD || SS.stage !== 2 || !TLS.playing) return;
+  if (S.mode !== "replay" || !tvSimple() || !RPD || SS.stage !== 2) return;
+  if (!TLS.playing) { if (TLS.liveOn) { TLS.liveOn = false; fdLive(0); } return; }
+  TLS.liveOn = true;
   const now = performance.now(); TLS.acc += now - TLS.last; TLS.last = now;
-  const n = Math.floor(TLS.acc / 250); if (!n) return; TLS.acc -= n * 250;
-  if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; tlSeek(TLS.list.length - 1); return; }
-  tlSeek(TLS.i + n);
-}, 50);
+  const n = Math.floor(TLS.acc / TL_STEP);
+  if (n) {
+    TLS.acc -= n * TL_STEP;
+    if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; TLS.acc = 0; tlSeek(TLS.list.length - 1); fdLive(0); return; }
+    tlSeek(TLS.i + n);
+  }
+  fdLive(TLS.acc / TL_STEP);
+}, 40);
 if (FOREST_B64) tlBuild();
 
 /* ================= 다크 / 라이트 ================= */
