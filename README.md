@@ -16,7 +16,7 @@ flowchart LR
 ```
 hyAI_1st_project/
 ├── app.py            # 브라우저 화면 (탭 3개)
-├── src/              # 계산 코드
+├── src/              # 소스 코드
 │   ├── split_dataset.py   # 원본 → 학습/시험 CSV 나누기
 │   ├── train.py           # 학습하고 점수·그림 저장
 │   ├── diagnose.py        # 저장된 모델로 CSV 진단
@@ -24,7 +24,7 @@ hyAI_1st_project/
 │   ├── tuning.py          # 하이퍼파라미터 비교
 │   ├── cost.py            # 고장별 추가 전기요금 계산
 │   └── ...                # 설정, 모델, 그림 (상세설명 7장)
-├── notebooks/        # 추가 전기요금 계산 노트북 (cost.py의 바탕)
+├── notebooks/        # 추가 전기요금 계산 notebook파일 (cost.py의 바탕)
 ├── dataset/          # raw/FrostByte_2019.csv 원본 5,000행,
 │                     # train/train.csv 3,200행, test/test.csv 800행,
 │                     # allocation.csv (유형·심각도별로 학습/시험에 몇 행씩 갔는지)
