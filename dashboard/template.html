@@ -383,6 +383,7 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 #tvS .sk{font-size:14px;font-weight:700;color:var(--ink2)}
 #tvS h2{font-size:clamp(24px,2.6vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
 #tvS h2 em{font-style:normal;color:var(--g400)}
+#tvS h2 .nbad{color:var(--danger)}
 #tvS .ss{font-size:15px;line-height:1.6;color:var(--ink2);max-width:760px}
 #tvS .ss b{color:var(--ink)}
 .sbody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;text-align:left}
@@ -428,8 +429,8 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 #tvS[data-stage="2"][data-loaded] .ss{display:none}
 #tvS[data-stage="2"][data-loaded] .sright{padding:10px 12px;gap:8px}
 #tvS[data-stage="2"][data-loaded] .tldrop{min-height:48px}
-.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.9fr);grid-template-rows:auto minmax(140px,1fr) minmax(280px,1.7fr);gap:8px;text-align:left}
-.fdk{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr) minmax(150px,1fr) auto;grid-template-areas:"k k k" "t t p" "c c l" "b b l";gap:8px;text-align:left}
+.fdk{grid-area:k;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .fk,.fp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);min-width:0}
 .fk{padding:8px 12px;display:flex;flex-direction:column;gap:1px}
 .fk>span{font-size:12px;font-weight:700;color:var(--ink2);display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
@@ -440,7 +441,6 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .fk .badge{font-style:normal}
 .fkbar{display:block;height:7px;margin-top:6px;border-radius:99px;background:var(--line2);overflow:hidden}
 .fkbar i{display:block;height:100%;width:0;background:var(--g500);transition:width .2s}
-.fkbar.nx{height:3px;margin-top:4px}.fkbar.nx i{transition:none;background:var(--ink3)}
 .live{font-style:normal;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--danger);letter-spacing:.02em}
 .live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;animation:livePulse 1s ease-in-out infinite}
 .live.off{color:var(--ink3)}.live.off::before{animation:none}
@@ -462,10 +462,11 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .fprob .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
 .fprob .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .2s}
 .fprob div b{text-align:right;font-variant-numeric:tabular-nums}
-.fpt{grid-column:1/3}
-.fpt .tlbox{min-height:140px}
-.fpt .tlerr{flex:none;height:34px;align-items:center;max-height:none;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
-.fpt .tlerr>*{flex:none}
+.fpT{grid-area:t}.fpC{grid-area:c}.fpP{grid-area:p}.fpl{grid-area:l}
+.fbar{grid-area:b;display:flex;gap:10px;align-items:center;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.fbar .tlsc{flex:none}
+.fbar .tlerr{flex:1;min-width:0;height:32px;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none}
+.fbar .tlerr>*{flex:none}
 .fpl{overflow:hidden}
 .flog{flex:1;min-height:0;overflow:auto}
 .flog table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
@@ -479,7 +480,7 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .flog tr.new td{animation:fdRow .9s ease-out}
 @keyframes fdRow{from{background:color-mix(in srgb,var(--g500) 30%,transparent)}}
 @media (prefers-reduced-motion:reduce){.flog tr.new td{animation:none}}
-@media (max-width:1100px){.fd{grid-template-columns:1fr 1fr;grid-template-rows:auto}.fdk{grid-template-columns:repeat(3,minmax(0,1fr))}.fpt{grid-column:1/-1}.fd .fp{min-height:220px}}
+@media (max-width:1100px){.fd{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"k" "b" "t" "c" "p" "l"}.fdk{grid-template-columns:repeat(3,minmax(0,1fr))}.fd .fp{min-height:220px}.fbar{flex-wrap:wrap}}
 .tlhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .tldrop{flex:1 1 460px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 18px;border:2px dashed color-mix(in srgb,var(--g500) 65%,var(--line2));border-radius:14px;background:color-mix(in srgb,var(--g500) 6%,transparent);font-size:16px;font-weight:800;color:var(--ink);cursor:pointer;text-align:center;line-height:1.45;transition:background .15s,border-color .15s}
 #tlDropT{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -779,23 +780,20 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         </div>
         <div class="fd tlv">
           <div class="fdk">
-            <div class="fk"><span>시각 <i class="live" id="fkLive">수신 중</i></span><b id="fkT">–</b><small><span id="fkD"></span><span class="fkbar nx"><i id="fkNext"></i></span></small></div>
+            <div class="fk"><span>시각 <i class="live" id="fkLive">수신 중</i></span><b id="fkT">–</b><small id="fkD"></small></div>
             <div class="fk"><span>모델 판정</span><b id="fkP">–</b><small id="fkC"></small></div>
             <div class="fk"><span>실제 상태</span><b id="fkA">–</b><small id="fkO"></small></div>
             <div class="fk"><span>지금까지 정확도</span><b id="fkR">–</b><small id="fkRn"></small></div>
             <div class="fk"><span>고장으로 더 낸 전기요금 <i class="badge">잠정</i></span><b id="fkW">–</b><small>압축기 전력량 요금만, 기본요금·세금 제외</small></div>
             <div class="fk"><span>진행 <small id="tlNote"></small></span><b id="fkN">–</b><small><span class="fkbar"><i id="fkBar"></i></span></small></div>
           </div>
-          <div class="fp"><h4>물 온도 추이 <small>°C</small></h4><div class="fc"><canvas id="fcT"></canvas></div><div class="flg" id="flgT"></div></div>
-          <div class="fp"><h4>응축기·증발기 용량 추이 <small>%</small></h4><div class="fc"><canvas id="fcC"></canvas></div><div class="flg" id="flgC"></div></div>
-          <div class="fp"><h4>모델이 본 확률 <small>지금 기록</small></h4><div class="fprob" id="fProb"></div></div>
-          <div class="fp fpt">
-            <h4>실제 상태 · 모델 판정 · 추가 요금 <small>재생 막대를 끌거나 ← →로 이동</small></h4>
-            <div class="tlhead"><div class="tlsc" id="tlSc"></div></div>
-            <div class="tlbox" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+          <div class="fp fpT"><h4>물 온도 추이 <small>°C</small></h4><div class="fc"><canvas id="fcT"></canvas></div><div class="flg" id="flgT"></div></div>
+          <div class="fp fpC"><h4>응축기·증발기 용량 추이 <small>%</small></h4><div class="fc"><canvas id="fcC"></canvas></div><div class="flg" id="flgC"></div></div>
+          <div class="fp fpP"><h4>모델이 본 확률 <small>지금 기록</small></h4><div class="fprob" id="fProb"></div></div>
+          <div class="fbar">
+            <button class="tlplay" id="tlPlay" aria-label="재생"></button>
+            <div class="tlsc" id="tlSc"></div>
             <div class="tlerr" id="tlErr" aria-live="polite"></div>
-            <div class="tllg"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
-            <div class="tlsum"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
           </div>
           <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
             <div class="flog"><table><thead><tr><th>시각</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>실제</th><th>모델</th><th></th></tr></thead><tbody id="fLog"></tbody></table></div>
@@ -803,7 +801,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         </div>
       </div>
     </div>
-    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
+    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn s1" id="tvSkip">시험 800개 건너뛰기 →</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
   </section>
   <div class="tvtop">
     <div class="tvhl"><div id="tvHl"></div><p id="tvHs"></p></div>
@@ -1783,8 +1781,10 @@ const tvSimple = () => $("#tv").classList.contains("simple");
 function tvSimpleText(n, ok, errs) {
   const N = TV.rows.length, done = n >= N;
   $("#tvGoReal").hidden = !done || !FOREST_B64; // 시험이 끝나면 '실제 데이터 사용' 버튼이 나온다
+  $("#tvSkip").hidden = done; // 끝나기 전에는 '시험 800개 건너뛰기' (모델 데이터는 아래에서 선언되므로 여기서 읽지 않음)
   if (SS.stage !== 1) return;
-  $("#tvSH").innerHTML = !n ? "모델이 시험을 보는 중이에요…" : `${done ? "" : "지금까지 "}${n}문제 중 <em>${ok}문제</em>를 맞혔어요 <em>(${Math.round((ok / n) * 1000) / 10}%)</em>`;
+  // 앞의 '800문제'는 고정, 틀린 수와 정확도(지금까지 푼 것 기준)만 바뀐다
+  $("#tvSH").innerHTML = `${N}문제 중 <b class="nbad">${n - ok}문제 틀림</b> (정확도 : <em>${n ? Math.round((ok / n) * 1000) / 10 : 100}%</em>)`;
   $("#tvSP").querySelectorAll(".sc").forEach((e) => {
     const c = +e.dataset.c; let m = 0, w = 0;
     TV.rows.forEach((r, i) => { if (T.played[i] && r.t[0] === c) { m++; if (tvKind(r) !== "ok") w++; } });
@@ -2003,15 +2003,8 @@ function tlPrep() {
   $("#tvS").dataset.loaded = "";
 }
 function tlBuild() {
-  const box = $("#tlBox"); let down = false;
-  const go = (e) => { const b = box.getBoundingClientRect(); TLS.playing = false; tlSeek(Math.floor(((e.clientX - b.left - TLS.PL) / (b.width - TLS.PL - TLS.PR)) * TLS.list.length)); };
-  box.addEventListener("pointerdown", (e) => { down = true; box.setPointerCapture(e.pointerId); go(e); });
-  box.addEventListener("pointermove", (e) => { if (down) go(e); });
-  box.addEventListener("pointerup", () => (down = false));
-  box.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); TLS.playing = false; tlSeek(TLS.i + (e.key === "ArrowRight" ? 1 : -1)); } });
   $("#tlErr").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { TLS.playing = false; tlSeek(+b.dataset.i); } });
   $("#tlPlay").onclick = () => { if (TLS.i >= TLS.list.length - 1) tlSeek(0); TLS.playing = !TLS.playing; TLS.last = performance.now(); TLS.acc = 0; tlRender(); };
-  new ResizeObserver(() => tlDraw()).observe(box);
   new ResizeObserver(() => fdRender()).observe($(".fd"));
   // CSV 넣는 칸: 끌어다 놓거나, 누르면 파일 고르기
   const drop = $("#tlDrop"), inp = $("#tlFile");
@@ -2029,6 +2022,7 @@ function tlBuild() {
   ["dragover", "drop"].forEach((t) => addEventListener(t, (e) => { if (!drop.contains(e.target)) e.preventDefault(); }));
   $("#tvGoReal").onclick = () => sStage(2);
   $("#tvBack").onclick = () => sStage(1);
+  $("#tvSkip").onclick = () => sStage(2);
   // 엑셀 아이콘 파일: 위 CSV 칸에 끌어다 놓으면 가상 데이터가 들어간다 (Enter·Space로도 넣을 수 있음)
   const SNAME = "칠러 센서 시계열 데이터(가상).csv", sf = $("#tlSample");
   const sampleUrl = SAMPLE_CSV ? URL.createObjectURL(new Blob(["\uFEFF" + SAMPLE_CSV], { type: "text/csv" })) : null;
@@ -2050,7 +2044,7 @@ function sStage(n) {
   SS.stage = n; $("#tvS").dataset.stage = n; $("#tvS").scrollTop = 0;
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
   // 2단계에 들어올 때마다 비운 채로 시작한다: 모델 이름 + CSV 칸 + [가상 데이터 넣어보기]만
-  RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#tlTip").style.opacity = 0;
+  RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#fLog").innerHTML = ""; $("#tlErr").innerHTML = ""; TLS.errShown = null; TLS.logRpd = null;
   { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓아 보세요. 없으면 밑의 <b>칠러 센서 시계열 데이터(가상)</b> 아이콘을 끌어다 놓으면 돼요."; }
 }
 function tlHeadline() {
@@ -2153,54 +2147,14 @@ function tlUse(k, play) {
   document.querySelectorAll("#tlSc button").forEach((b) => b.classList.toggle("on", +b.dataset.k === k));
   const rows = TLS.list.map((ri) => RPD.rows[ri]), bad = rows.filter((r) => r.ok === false), early = bad.filter((r) => r.truth[0] === "NORMAL" || r.truth[1] === 1).length;
   const judged = rows.filter((r) => r.ok != null).length, fault = rows.filter((r) => r.pred[0] !== "NORMAL").length;
-  $("#tlSum").innerHTML = !judged ? `이 기록 <b>${rows.length}개</b> 중 모델이 <b>${fault}개</b>를 고장으로 봤어요.`
-    : `이 장면의 기록 <b>${judged}개</b> 중 모델이 <b>${judged - bad.length}개</b>를 맞혔어요.` + (bad.length ? ` 틀린 ${bad.length}개 중 <b>${early}개</b>는 정상이거나 고장이 막 시작된 1단계 때예요.` : " 하나도 안 틀렸어요.");
   TLS.playing = !!play; TLS.last = performance.now(); TLS.acc = 0;
   tlDraw(); tlSeek(play ? 0 : TLS.list.length - 1);
 }
-function tlDraw(noRender) {
-  if (!RPD || !TLS.list) return;
-  const box = $("#tlBox"), cv = box.querySelector("canvas"), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-  const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const labs = [RPD.hasTruth ? "실제 상태" : "실제 (없음)", "모델 판정"];
-  g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif";
-  TLS.PL = Math.max(62, Math.ceil(Math.max(...labs.map((t) => g.measureText(t).width))) + 14); // 글자가 칸과 겹치지 않게
-  const rows = TLS.list.map((ri) => RPD.rows[ri]), n = rows.length, { PL, PR } = TLS, pw = W - PL - PR;
-  const bw = pw / Math.max(1, n), x = (i) => PL + bw / 2 + i * bw; // 칸이 왼쪽 글자를 덮지 않게: 첫 칸이 PL에서 시작
-  // 실시간처럼: 재생 위치(U)까지만 채우고, 그 뒤는 빈 칸. 재생 중에는 요금 선이 1초 동안 다음 값 쪽으로 자란다
-  const U = Math.min(TLS.i, n - 1), fr = TLS.playing && SS.stage === 2 && U < n - 1 ? Math.min(1, TLS.acc / TL_STEP) : 0;
-  const lh = 20, lane = [4, 30], py0 = lane[1] + lh + 30, py1 = H - 22, ph = Math.max(10, py1 - py0);
-  const ink = tlCss("--ink"), ink2 = tlCss("--ink2"), ink3 = tlCss("--ink3"), line = tlCss("--line2"), loss = "#FF8A6B";
-  g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle";
-  labs.forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 8, lane[k] + lh / 2); });
-  g.fillStyle = line; g.globalAlpha = 0.28; for (let i = U + 1; i < n; i++) for (let k = 0; k < 2; k++) g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1;
-  rows.forEach((r, i) => [r.truth, r.pred].forEach((p, k) => { if (!p || i > U) return; g.fillStyle = tlCol(p[0], p[1]); g.globalAlpha = p[0] === "NORMAL" ? 0.55 : 1; g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1; }));
-  rows.forEach((r, i) => { if (r.ok !== false || i > U) return; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(r.pred[0] !== r.truth[0] ? "--danger" : "--warn").trim(); g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); });
-  const cum = TLS.cum, top = Math.max(1, cum[n - 1][1]) * 1.05, p10 = Math.pow(10, Math.floor(Math.log10(top))), f = top / p10, mx = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10, y = (v) => py1 - (v / mx) * ph;
-  g.lineWidth = 1; g.textAlign = "right"; g.font = "600 11.5px PretendardEmbed, Pretendard, sans-serif";
-  const gs = ph < 70 ? 1 : 3; // 그래프가 낮으면 눈금은 0과 맨 위만
-  for (let t = 0; t <= gs; t++) { const v = (mx / gs) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.5; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.fillText(`₩${won(Math.round(v))}`, PL - 8, yy); }
-  const cu = cum.slice(0, U + 1), xs = cu.map((_, i) => x(i));
-  if (fr > 0) { const a = cum[U], b = cum[U + 1]; cu.push([a[0] + (b[0] - a[0]) * fr, a[1] + (b[1] - a[1]) * fr]); xs.push(x(U) + (x(U + 1) - x(U)) * fr); }
-  g.globalAlpha = 0.25; g.fillStyle = loss; g.beginPath(); cu.forEach((c, i) => g[i ? "lineTo" : "moveTo"](xs[i], y(c[1]))); for (let i = cu.length - 1; i >= 0; i--) g.lineTo(xs[i], y(cu[i][0])); g.fill(); g.globalAlpha = 1;
-  g.strokeStyle = loss; g.lineWidth = 2.5; g.beginPath(); cu.forEach((c, i) => g[i ? "lineTo" : "moveTo"](xs[i], y((c[0] + c[1]) / 2))); g.stroke();
-  { const e = cu[cu.length - 1], ex = xs[xs.length - 1], ey = y((e[0] + e[1]) / 2); g.fillStyle = loss; g.beginPath(); g.arc(ex, ey, 4, 0, 7); g.fill(); }
-  g.textAlign = "center"; g.fillStyle = ink3;
-  for (let t = 0; t <= 5; t++) { const i = Math.round(((n - 1) / 5) * t); g.fillText(tlHM(rows[i].time), Math.min(W - 20, Math.max(PL + 14, x(i))), py1 + 12); }
-  const f0 = rows.findIndex((r) => r.truth && r.truth[0] !== "NORMAL");
-  if (f0 > 0 && f0 <= U) { const fx = x(f0) - bw / 2; g.strokeStyle = ink2; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(fx, py0 - 12); g.lineTo(fx, py1); g.stroke(); g.setLineDash([]); g.fillStyle = ink; g.textAlign = "left"; g.font = "800 12.5px PretendardEmbed, Pretendard, sans-serif"; g.fillText("← 여기서 고장 시작", fx + 6, py0 - 6); }
-  TLS.geo = { x, W };
-  if (!noRender) tlRender();
-}
+// (타임라인 그림은 없앰) 재생 위치가 바뀌면 관제 화면을 새로 그린다
+function tlDraw(noRender) { if (!noRender) tlRender(); }
 function tlSeek(i) { if (!TLS.list) return; TLS.i = Math.max(0, Math.min(TLS.list.length - 1, i)); tlDraw(); }
 function tlRender() {
-  if (!TLS.geo) return;
-  const r = RPD.rows[TLS.list[TLS.i]], px = TLS.geo.x(TLS.i), [lo, hi] = TLS.cum[TLS.i], tw = 200;
-  $("#tlBox .tlcur").style.transform = `translateX(${px}px)`;
-  const tip = $("#tlTip");
-  tip.style.transform = `translateX(${Math.min(TLS.geo.W - tw - 4, Math.max(TLS.PL, px + 14))}px)`;
-  tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>${r.truth ? `실제 ${tlLab(...r.truth)}<br>` : ""}모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok == null ? "" : r.ok ? "· 맞힘" : r.pred[0] !== r.truth[0] ? '<span class="bad">· 고장을 잘못 짚음</span>' : '<span class="bad w">· 정도(단계)만 다름</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
+  if (!RPD || !TLS.list || !TLS.cum.length) return;
   $("#tlPlay").classList.toggle("on", TLS.playing);
   tlErrList();
   fdRender();
@@ -2255,19 +2209,15 @@ function fdLine(cv, ser, upto, frac = 0) {
   for (let t = 0; t <= 3; t++) { const v = lo + ((hi - lo) / 3) * t, yy = y(v); g.strokeStyle = line; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(PL, yy); g.lineTo(W - PR, yy); g.stroke(); g.globalAlpha = 1; g.fillStyle = ink3; g.textAlign = "right"; g.fillText(fdNum(v, hi - lo < 8 ? 1 : 0), PL - 5, yy); }
   g.textAlign = "center"; [0, Math.round((n - 1) / 2), n - 1].forEach((i) => g.fillText(tlHM(RPD.rows[L[i]].time), Math.min(W - 18, Math.max(PL + 14, x(i))), H - 6));
   const f0 = L.findIndex((ri) => { const r = RPD.rows[ri]; return r.truth && r.truth[0] !== "NORMAL"; });
-  if (f0 > 0) { g.strokeStyle = ink2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x(f0), PT); g.lineTo(x(f0), H - PB); g.stroke(); g.setLineDash([]); }
+  if (f0 > 0 && f0 <= upto) { g.strokeStyle = ink2; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x(f0), PT); g.lineTo(x(f0), H - PB); g.stroke(); g.setLineDash([]); }
   // 아직 오지 않은 구간은 흐리게, 지나온 구간은 진하게
   vals.forEach((v, s) => {
     const col = ser[s][2];
-    g.strokeStyle = col; g.lineWidth = 1.2; g.globalAlpha = 0.14; g.beginPath(); v.forEach((a, i) => g[i ? "lineTo" : "moveTo"](x(i), y(a))); g.stroke();
     g.globalAlpha = 1; g.lineWidth = 2.2; g.beginPath(); for (let i = 0; i <= upto; i++) g[i ? "lineTo" : "moveTo"](x(i), y(v[i]));
-    // 다음 기록이 들어오는 중: 선이 다음 값 쪽으로 조금씩 자란다
-    const nx = upto + 1 < n && frac > 0 ? [x(upto) + (x(upto + 1) - x(upto)) * frac, y(v[upto]) + (y(v[upto + 1]) - y(v[upto])) * frac] : [x(upto), y(v[upto])];
-    g.lineTo(nx[0], nx[1]); g.stroke();
-    g.fillStyle = col; g.beginPath(); g.arc(nx[0], nx[1], 3.5, 0, 7); g.fill();
-    if (frac > 0) { g.globalAlpha = 0.25 * (1 - frac); g.beginPath(); g.arc(nx[0], nx[1], 4 + 8 * frac, 0, 7); g.fill(); g.globalAlpha = 1; }
+    g.stroke();
+    g.fillStyle = col; g.beginPath(); g.arc(x(upto), y(v[upto]), 3.5, 0, 7); g.fill();
   });
-  const cx = upto + 1 < n ? x(upto) + (x(upto + 1) - x(upto)) * frac : x(upto);
+  const cx = x(upto);
   g.strokeStyle = ink2; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(cx, PT); g.lineTo(cx, H - PB); g.stroke(); g.globalAlpha = 1;
   return vals.map((v) => v[upto]);
 }
@@ -2289,7 +2239,7 @@ function fdRender() {
   if (TLS.fdLast !== i) { TLS.fdLast = i; const tk = $("#fkT").parentElement; tk.classList.add("tick"); clearTimeout(TLS.tickT); TLS.tickT = setTimeout(() => tk.classList.remove("tick"), 350); }
   // 센서 추이 두 개
   [["#fcT", "#flgT", FD_T], ["#fcC", "#flgC", FD_C]].forEach(([c, lg, ser]) => {
-    const now = fdLine($(c), ser, i, TLS.playing ? TLS.acc / TL_STEP : 0) || [];
+    const now = fdLine($(c), ser, i) || [];
     $(lg).innerHTML = ser.map(([, name, col], s) => `<span><i style="background:${col}"></i>${name} <b>${fdNum(now[s])}</b></span>`).join("");
   });
   // 모델이 본 확률
@@ -2299,14 +2249,10 @@ function fdRender() {
   fdLog(i);
 }
 // 기록과 기록 사이: 그래프 끝을 다음 값 쪽으로 늘리고, 수신 표시·다음 기록까지 막대를 움직인다
-function fdLive(frac) {
+function fdLive() {
   if (!RPD || !TLS.list || !("loaded" in $("#tvS").dataset)) return;
-  const on = TLS.playing && TLS.i < TLS.list.length - 1;
-  $("#fkLive").classList.toggle("off", !on); $("#fkLive").textContent = on ? "수신 중" : TLS.i >= TLS.list.length - 1 ? "수신 끝" : "일시정지";
-  $("#fkNext").style.width = `${on ? frac * 100 : 0}%`;
-  fdLine($("#fcT"), FD_T, Math.min(TLS.i, TLS.list.length - 1), on ? frac : 0);
-  fdLine($("#fcC"), FD_C, Math.min(TLS.i, TLS.list.length - 1), on ? frac : 0);
-  tlDraw(true);
+  const on = TLS.playing && TLS.i < TLS.list.length - 1, txt = on ? "수신 중" : TLS.i >= TLS.list.length - 1 ? "수신 끝" : "일시정지";
+  if ($("#fkLive").textContent !== txt) { $("#fkLive").classList.toggle("off", !on); $("#fkLive").textContent = txt; }
 }
 // 실시간 기록 표: 새로 지나간 기록만 위에 한 줄씩 붙인다 (뒤로 옮기거나 장면을 바꾸면 다시 그림)
 function fdLog(i) {
@@ -2329,21 +2275,21 @@ function fdLog(i) {
   }
   TLS.logN = i; TLS.logSc = TLS.sc; TLS.logRpd = RPD;
 }
-// 1초에 한 기록(= 운전 10분). 기록과 기록 사이 1초 동안은 그래프 선이 다음 값 쪽으로 이어지고 '수신 중' 막대가 찬다.
+// 1초에 한 기록(= 운전 10분). 화면은 기록이 들어올 때 1초에 한 번만 새로 그린다.
 // '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
 const TL_STEP = 1000;
 setInterval(() => {
   if (S.mode !== "replay" || !tvSimple() || !RPD || SS.stage !== 2) return;
-  if (!TLS.playing) { if (TLS.liveOn) { TLS.liveOn = false; fdLive(0); } return; }
+  if (!TLS.playing) { if (TLS.liveOn) { TLS.liveOn = false; fdLive(); } return; }
   TLS.liveOn = true;
   const now = performance.now(); TLS.acc += now - TLS.last; TLS.last = now;
   const n = Math.floor(TLS.acc / TL_STEP);
   if (n) {
     TLS.acc -= n * TL_STEP;
-    if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; TLS.acc = 0; tlSeek(TLS.list.length - 1); fdLive(0); return; }
+    if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; TLS.acc = 0; tlSeek(TLS.list.length - 1); fdLive(); return; }
     tlSeek(TLS.i + n);
   }
-  fdLive(TLS.acc / TL_STEP);
+  fdLive();
 }, 40);
 if (FOREST_B64) tlBuild();
 
