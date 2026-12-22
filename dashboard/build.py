@@ -33,7 +33,11 @@ replay = rp.read_text(encoding="utf-8") if rp.exists() else "null"
 # 쉬운 화면의 시간 순서 타임라인 (precompute_replay.py 결과). 없으면 그 칸을 숨긴다.
 tp = HERE / "replay.json"
 timeline = tp.read_text(encoding="utf-8") if tp.exists() else "null"
-html = template.replace("/*__TIMELINE__*/", timeline).replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
+# 브라우저에서 CSV를 판정할 모델 (export_model_js.py 결과)과 그 실행 코드. 없으면 CSV 넣는 칸을 숨긴다.
+fp = HERE / "model_forest.bin"
+forest = '"' + base64.b64encode(fp.read_bytes()).decode() + '"' if fp.exists() else "null"
+forest_js = (HERE / "forest.js").read_text(encoding="utf-8").replace('if (typeof module !== "undefined") module.exports = Forest;', "")
+html = template.replace("/*__FORESTJS__*/", forest_js).replace("/*__FOREST__*/", forest).replace("/*__TIMELINE__*/", timeline).replace("/*__REPLAY__*/", replay).replace("/*__FONTS__*/", fonts).replace("/*__THREE__*/", three).replace("/*__DATA__*/", data)
 assert "/*__" not in html, "자리표시자가 남았습니다"
 out = HERE / "chiller_dashboard.html"
 out.write_text(html, encoding="utf-8")

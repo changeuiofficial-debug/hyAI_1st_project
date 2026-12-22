@@ -48,6 +48,19 @@
 - '정상 운전과 다른 센서'는 학습 데이터 정상 행에서 운전점(TEI·TCI)별 중앙값을 구해 비교합니다. 막대 길이는 차이가 평소 정상 흔들림(표준편차)의 몇 배인지입니다.
 - 타임라인 데이터는 `replay_data/test_timeseries_score.csv` → `precompute_replay.py` → `replay.json`으로 만듭니다.
 
+#### 쉬운 화면은 두 단계
+
+1. **시험 800개**가 화면 전체에 먼저 나옵니다. 다 풀면 아래에 **[실제 데이터 사용 →]** 버튼이 나옵니다.
+2. 버튼을 누르면 **운전 기록을 시간 순서대로** 넣는 타임라인으로 넘어가 재생됩니다. **[← 시험 800개로 돌아가기]** 로 1단계로 돌아갑니다.
+
+2단계 화면의 점선 칸에 **내 CSV 파일을 끌어다 놓으면**(칸을 눌러 골라도 됨) 브라우저 안에서 모델이 바로 판정하고, 타임라인이 그 데이터로 바뀝니다. 서버나 인터넷은 필요 없습니다.
+
+- 꼭 있어야 하는 열: 센서 19개 (`TEI, TEO, TCI, TCO, TEA, TCA, PRC, PRE, TR_dis, T_suc, Tsh_dis, Tsh_suc, TWCD, TWED, TRE, TRC, TO_feed, Cond_Capacity, Evap_Capacity`).
+- 있으면 쓰는 열: `timestamp`(없으면 10분 간격으로 채움), `Label`·`SL`(있으면 맞혔는지와 고장별 장면, 없으면 모델 판정만 '전체 기록' 한 장면으로).
+- 글자 인코딩은 UTF-8과 엑셀 CSV(CP949) 둘 다 읽습니다. 엑셀 파일(.xlsx)은 'CSV UTF-8'로 저장해서 넣습니다. 한 번에 20,000행까지.
+- **[기본 데이터로 되돌리기]** 로 원래 데이터로 돌아갑니다.
+- 브라우저용 모델은 `export_model_js.py`가 `outputs/model_leaf1.joblib`에서 만든 `model_forest.bin`(gzip, 약 1.1 MB)과 `forest.js`입니다. 파이썬과 판정이 같은지는 `test_forest_ref.py` + `test_forest.mjs`로 확인합니다 (test.csv 800 · 리플레이 349 · train 2,000행 모두 같음).
+
 설비와 배관 색은 정상 대비 온도를 따릅니다. 오르면 노랑을 거쳐 빨강, 내리면 하늘색이 됩니다.
 
 ## 데이터와 계산
@@ -67,7 +80,10 @@ dashboard/
 ├─ data.json            precompute.py 결과
 ├─ precompute_test.py   test_replay.json 생성 (시험 800개의 모델 판정 · 확률 · 센서 · 운전점별 정상값)
 ├─ test_replay.json     precompute_test.py 결과 (리플레이 화면 데이터)
-├─ build.py             template + three.js + data.json → chiller_dashboard.html
+├─ export_model_js.py   model_leaf1.joblib → model_forest.bin (브라우저에서 CSV를 판정할 모델)
+├─ forest.js            브라우저에서 랜덤 포레스트를 돌리는 코드 (build.py 가 넣음)
+├─ test_forest_ref.py · test_forest.mjs  브라우저용 모델이 파이썬과 같은 답을 내는지 확인
+├─ build.py             template + three.js + data.json + 모델 → chiller_dashboard.html
 ├─ vendor/three.min.js  three.js r159 (MIT)
 ├─ vendor/Pretendard-*.subset.woff2  Pretendard 1.3.9 SemiBold·Bold·ExtraBold, 한글 2,350자 서브셋 (SIL OFL 1.1, vendor/Pretendard-LICENSE.txt)
 └─ chiller_dashboard.html  완성본
@@ -90,6 +106,11 @@ dashboard/
    리플레이 데이터(`replay.json`)는 이렇게 다시 만듭니다.
    ```
    uv run python ../dashboard/precompute_replay.py ../dashboard/replay_data/test_timeseries_score.csv
+   ```
+   모델을 바꿨다면 브라우저용 모델도 다시 만들고 확인합니다 (저장소 폴더에서).
+   ```
+   uv run python dashboard/export_model_js.py
+   uv run python dashboard/test_forest_ref.py && node dashboard/test_forest.mjs
    ```
 2. 화면만 고쳤다면 이것만 실행합니다.
    ```
