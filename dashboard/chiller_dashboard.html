@@ -3044,7 +3044,7 @@ let FM = null; // 처음 CSV를 넣을 때 모델을 푼다
 async function tlLoadFile(file) {
   try {
     if (!/\.csv$/i.test(file.name)) { tlSay(`CSV 파일만 넣을 수 있어요${/\.xlsx?$/i.test(file.name) ? "<small>엑셀은 '다른 이름으로 저장 → CSV UTF-8'로 저장해서 넣어 주세요</small>" : ""}`, "err"); return; }
-    tlSay("파일을 읽는 중…", "busy");
+    tlSay("로딩 중…", "busy");
     const buf = await file.arrayBuffer(); let text;
     try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { text = new TextDecoder("euc-kr").decode(buf); }
     await tlLoadText(text, file.name);
@@ -3075,19 +3075,15 @@ async function tlLoadText(text, name) {
     // 시각이 없거나 못 읽은 행은 앞 행에서 10분씩 이어 붙인다
     let last = null; const t0 = (rows.find((r) => r.time) || {}).time || new Date(2026, 0, 1, 0, 0);
     rows.forEach((r) => { if (!r.time) r.time = last ? new Date(last.getTime() + 600000) : t0; last = r.time; });
-    if (!FM) { tlSay("모델을 준비하는 중…", "busy"); FM = await Forest.load(FOREST_B64); }
+    tlSay("로딩 중…", "busy"); // 판정 진행 상황은 보여 주지 않고 '로딩 중…'만
+    if (!FM) FM = await Forest.load(FOREST_B64);
     const step = Math.max(1, Math.ceil(rows.length / 45));
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i], p = Forest.predict(FM, r.x);
       r.pred = [p.label, p.sl, Math.round(p.conf * 1000) / 1000]; r.prob = p.probs;
       r.ok = r.truth ? p.label === r.truth[0] && (p.label === "NORMAL" || p.sl === r.truth[1]) : null;
-      // 계산하는 모습이 보이게: 약 45걸음으로 나눠, 걸음마다 진행 막대·방금 판정한 기록을 보여 주고 잠깐 쉰다 (전체 1.5초쯤)
-      if ((i + 1) % step === 0 || i === rows.length - 1) {
-        const pct = Math.round(((i + 1) / rows.length) * 100), t = r.time, bad = r.ok === false;
-        tlSay(`<b>모델이 판정하는 중… ${i + 1} / ${rows.length}</b><span class="tlbar"><i style="width:${pct}%"></i></span>`
-          + `<small>${t.getMonth() + 1}월 ${t.getDate()}일 ${tlHM(t)} 기록 → <span class="tlj${p.label === "NORMAL" ? "" : " f"}${bad ? " x" : ""}">${tlLab(p.label, p.sl)}</span>${bad ? " · 정답과 다름" : ""}</small>`, "busy");
-        await new Promise((res) => setTimeout(res, 32));
-      }
+      // 약 45걸음마다 잠깐 쉬어 화면이 멈추지 않게 한다 (전체 1.5초쯤, 그동안 '로딩 중…')
+      if ((i + 1) % step === 0 || i === rows.length - 1) await new Promise((res) => setTimeout(res, 32));
     }
     RPD = { rows, source: name, custom: true };
     tlPrep(); tlHeadline(); tlUse(0, false); // 멈춘 채로 첫 기록에서 시작 — [재생]을 눌러야 돈다
