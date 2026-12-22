@@ -275,7 +275,7 @@ html[data-theme=light] .tag.name,html[data-theme=light] .tag.sensor{background:r
 html[data-theme=light] .tag.sensor .ln:hover,html[data-theme=light] .pm button:hover:not(:disabled),html[data-theme=light] .ghost:hover{background:#E8EDE7}
 html[data-theme=light] #tip{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12)}
 html[data-theme=light] .layers,html[data-theme=light] .drawer-btn{background:rgba(255,255,255,.8)}
-html[data-theme=light] .date input{background:#fff;color-scheme:light}
+html[data-theme=light] .date input{color-scheme:light}
 html[data-theme=light] .btn-white{background:#121A15;color:#fff}
 html[data-theme=light] .btn-white:hover{background:#000}
 html[data-theme=light] .fault{background:rgba(255,255,255,.85)}
@@ -309,8 +309,9 @@ html[data-theme=light] .card,html[data-theme=light] .chain{box-shadow:0 2px 12px
 .sideL .chain .vtext .big{font-size:17px}
 header{zoom:var(--zh)}
 .drawer-btn{font-size:15px;padding:6px 14px}
-footer .date{font-size:15px;font-weight:700;gap:8px;border:1px solid var(--line2);background:rgba(20,26,22,.8);border-radius:999px;padding:3px 4px 3px 14px}
-footer .date input{font-size:14px;border-radius:999px;padding:4px 10px}
+/* 기준 날짜: 왼쪽 결과 칸 바로 아래, 그 칸과 같은 너비 (위치·너비는 placeDate()가 맞춤) */
+footer .date{position:fixed;left:var(--dateL,16px);top:var(--dateTop,auto);width:var(--dateW,auto);box-sizing:border-box;justify-content:space-between;font-size:15px;font-weight:700;gap:8px;border:1px solid var(--line2);background:rgba(20,26,22,.8);border-radius:12px;padding:3px 6px 3px 14px}
+footer .date input{font-size:14px;border:0;background:transparent;padding:4px 6px}
 html[data-theme=light] footer .date{background:rgba(255,255,255,.8)}
 .foot-note{font-size:14px}
 footer{height:34px;bottom:8px}
@@ -1592,8 +1593,19 @@ function fitSides() {
   const avail = innerHeight - (60 * zh + 10) - 50 - 24, tall = L.offsetHeight + Ch.offsetHeight + 10;
   const z = Math.max(0.7, Math.min(Z_MAX, avail / tall, (innerWidth * 0.3) / L.offsetWidth));
   root.setProperty("--z", z.toFixed(3));
+  placeDate();
   resize();
 }
+// 기준 날짜 칸: 왼쪽 결과 칸(물 온도~추가 요금)과 같은 너비, 높이는 오른쪽 아래 글씨에 맞춘다
+function placeDate() {
+  const r = document.querySelector(".sideL .chain").getBoundingClientRect(), root = document.documentElement.style;
+  if (!r.width) return;
+  root.setProperty("--dateL", Math.round(r.left) + "px"); root.setProperty("--dateW", Math.round(r.width) + "px");
+  // 높이: 오른쪽 아래 '압축기 전력량 요금만 · …' 글씨의 밑선과 칸의 밑변을 맞춘다
+  const note = document.querySelector("footer .foot-note").getBoundingClientRect(), box = document.querySelector("footer .date");
+  if (note.height) root.setProperty("--dateTop", Math.round(note.bottom - box.offsetHeight) + "px");
+}
+new ResizeObserver(placeDate).observe(document.querySelector(".sideL .chain"));
 addEventListener("resize", fitSides);
 document.fonts && document.fonts.ready.then(fitSides);
 
