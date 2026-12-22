@@ -392,8 +392,14 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .sbody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;text-align:left}
 /* 리플레이 두 단계: 1 = 시험 800개, 2 = 실제 데이터(시간 순서) */
 #tvS[data-stage="1"] .sright,#tvS[data-stage="1"] .s2,#tvS[data-stage="2"] .sleft,#tvS[data-stage="2"] .s1{display:none!important}
-#tvS[data-stage="1"] .spanels{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:1100px){#tvS[data-stage="1"] .spanels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 시험 800개: 네 가지(정상·유량 감소·가스·냉매 누설)를 2×2로 크게 */
+#tvS[data-stage="1"] .sleft{flex:1}
+#tvS[data-stage="1"] .spanels{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:12px}
+#tvS[data-stage="1"] .spanel{justify-content:center;gap:10px;padding:12px 20px}
+#tvS[data-stage="1"] .spanel h4{font-size:17px}
+#tvS[data-stage="1"] .spanel .sc{font-size:14px}
+#tvS[data-stage="1"] .sgrid{grid-template-columns:repeat(40,1fr);gap:4px}
+@media (max-width:1100px){#tvS[data-stage="1"] .sgrid{grid-template-columns:repeat(25,1fr);gap:2px}}
 .sgo{padding:11px 26px;border-radius:999px;background:var(--g500);color:#06120B;font-size:16px;font-weight:800;animation:sgoIn .5s ease both}
 .sgo:hover{filter:brightness(1.08)}
 @keyframes sgoIn{from{opacity:0;transform:translateY(8px)}}
@@ -468,6 +474,10 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .fpT{grid-area:t}.fpC{grid-area:c}.fpP{grid-area:p}.fpl{grid-area:l}
 .fbar{grid-area:b;display:flex;gap:10px;align-items:center;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
 .fbar .tlsc{flex:none}
+.fspd{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.fspd input{width:180px;accent-color:var(--g500);cursor:pointer}
+.fspd b{min-width:2.6em;font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.fspd small{min-width:6.5em;font-size:12px;font-weight:600;color:var(--ink3)}
 .fbar .tlerr{flex:1;min-width:0;height:32px;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none}
 .fbar .tlerr>*{flex:none}
 .fpl{overflow:hidden}
@@ -792,6 +802,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
           <div class="fbar">
             <button class="tlplay" id="tlPlay" aria-label="재생"></button>
             <div class="tlsc" id="tlSc"></div>
+            <label class="fspd">배속 <input type="range" id="tlSpd" min="0" max="5" step="1" value="0" aria-label="재생 배속"><b id="tlSpdT">×1</b><small id="tlSpdS">1초에 10분</small></label>
           </div>
           <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
             <div class="flog"><table><thead><tr><th>시각</th><th>냉수 입구</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>증발 용량</th><th>모델 판정</th><th>확신도</th></tr></thead><tbody id="fLog"></tbody></table></div>
@@ -2265,14 +2276,22 @@ function fdLog(i) {
 // 1초에 한 기록(= 운전 10분). 화면은 기록이 들어올 때 1초에 한 번만 새로 그린다.
 // '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
 const TL_STEP = 1000;
+// 배속 슬라이더: ×1 = 1초에 기록 하나(운전 10분)
+const TL_SPD = [1, 2, 3, 5, 10, 20];
+TLS.speed = 1;
+$("#tlSpd").addEventListener("input", (e) => {
+  TLS.speed = TL_SPD[+e.target.value]; TLS.acc = 0;
+  $("#tlSpdT").textContent = `×${TLS.speed}`;
+  const m = 10 * TLS.speed, h = Math.floor(m / 60), r = m % 60; $("#tlSpdS").textContent = `1초에 ${h ? `${h}시간${r ? ` ${r}분` : ""}` : `${m}분`}`;
+});
 setInterval(() => {
   if (S.mode !== "replay" || !tvSimple() || !RPD || SS.stage !== 2) return;
   if (!TLS.playing) { if (TLS.liveOn) { TLS.liveOn = false; fdLive(); } return; }
   TLS.liveOn = true;
   const now = performance.now(); TLS.acc += now - TLS.last; TLS.last = now;
-  const n = Math.floor(TLS.acc / TL_STEP);
+  const step = TL_STEP / TLS.speed, n = Math.floor(TLS.acc / step);
   if (n) {
-    TLS.acc -= n * TL_STEP;
+    TLS.acc -= n * step;
     if (TLS.i + n >= TLS.list.length - 1) { TLS.playing = false; TLS.acc = 0; tlSeek(TLS.list.length - 1); fdLive(); return; }
     tlSeek(TLS.i + n);
   }
