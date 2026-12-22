@@ -392,8 +392,14 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .sbody{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;text-align:left}
 /* 리플레이 두 단계: 1 = 시험 800개, 2 = 실제 데이터(시간 순서) */
 #tvS[data-stage="1"] .sright,#tvS[data-stage="1"] .s2,#tvS[data-stage="2"] .sleft,#tvS[data-stage="2"] .s1{display:none!important}
-#tvS[data-stage="1"] .spanels{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:1100px){#tvS[data-stage="1"] .spanels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 시험 800개: 네 가지(정상·유량 감소·가스·냉매 누설)를 2×2로 크게 */
+#tvS[data-stage="1"] .sleft{flex:1}
+#tvS[data-stage="1"] .spanels{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:12px}
+#tvS[data-stage="1"] .spanel{justify-content:center;gap:10px;padding:12px 20px}
+#tvS[data-stage="1"] .spanel h4{font-size:17px}
+#tvS[data-stage="1"] .spanel .sc{font-size:14px}
+#tvS[data-stage="1"] .sgrid{grid-template-columns:repeat(40,1fr);gap:4px}
+@media (max-width:1100px){#tvS[data-stage="1"] .sgrid{grid-template-columns:repeat(25,1fr);gap:2px}}
 .sgo{padding:11px 26px;border-radius:999px;background:var(--g500);color:#06120B;font-size:16px;font-weight:800;animation:sgoIn .5s ease both}
 .sgo:hover{filter:brightness(1.08)}
 @keyframes sgoIn{from{opacity:0;transform:translateY(8px)}}
