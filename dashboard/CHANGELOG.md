@@ -5,6 +5,10 @@
 
 ## 2026-12-22
 
+### 시간 순서 리플레이를 또 다른 test_timeseries_score.csv로 다시 만듦
+- 바로 앞 기록의 CSV 대신 새로 받은 파일을 씀. 처음 CSV(main `c28a50c`)와 비교하면 숫자 반올림 말고 바뀐 값은 1개뿐: 1월 6일 14:20 TRE 1.865 → 3.865. 앞 파일에서 바뀌었던 TEO·Cond_Capacity·resid_TWCD는 처음 값으로 돌아옴.
+- 결과는 그대로 336/349. 14:20 '정상(조치 후)'은 여전히 응축기 SL1로 봄 (확률 0.625 → 0.588).
+
 ### 시간 순서 리플레이를 새 test_timeseries_score.csv로 다시 만듦
 - `replay_data/test_timeseries_score.csv`를 새로 받은 파일로 바꾸고 `replay.json`을 다시 만듦 (모델은 그대로 `model_leaf1.joblib`).
 - 새 파일은 행·시각·정답(Label·SL·phase)이 같고, 숫자를 소수 6자리로 줄인 것 말고 실제로 바뀐 값은 2행뿐: 1월 6일 14:20 TEO 3.44→4.44, Cond_Capacity 66.0→80.0 / 14:30 resid_TWCD 0.148→0.048.
