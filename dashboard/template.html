@@ -462,6 +462,16 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .tllg{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;font-weight:600;color:var(--ink2)}
 .tllg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tllg i.ln{width:16px;height:3px;border-radius:2px;background:#FF8A6B;vertical-align:3px}
+.tlerr{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;max-height:68px;overflow:auto;font-size:13px;font-weight:600;color:var(--ink2)}
+.tlerr .h{font-weight:800;color:var(--ink);padding:5px 2px}
+.tlerr button{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font:inherit;cursor:pointer}
+.tlerr button.new{animation:sgoIn .35s ease both}
+.tlerr button b{color:var(--ink)}
+.tlerr button i{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--danger)}
+.tlerr button.w i{border-top-color:var(--warn)}
+.tlerr button.now{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--ink)}
+.tlerr button.w.now{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+@media (prefers-reduced-motion:reduce){.tlerr button.new{animation:none}}
 .tlsum{display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.55;color:var(--ink2)}
 .tlsum b{color:var(--ink)}
 .tlplay{width:32px;height:32px;border-radius:50%;background:var(--g500);display:grid;place-items:center;flex:none}
@@ -698,6 +708,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
         <h3 class="st tlv"><span class="sn">2</span>시간 순서대로 넣어 본 결과 <small id="tlNote"></small></h3>
         <div class="tlhead tlv"><div class="tlsc" id="tlSc"></div></div>
         <div class="tlbox tlv" id="tlBox" tabindex="0" role="slider" aria-label="시간 이동"><canvas></canvas><div class="tlcur"></div><div class="tltip" id="tlTip"></div></div>
+        <div class="tlerr tlv" id="tlErr" aria-live="polite"></div>
         <div class="tllg tlv"><span><i style="background:var(--g500);opacity:.55"></i>정상</span><span><i style="background:var(--caution)"></i>고장 초기</span><span><i style="background:var(--warn)"></i>진행</span><span><i style="background:var(--danger)"></i>심각</span><span><i class="mk"></i>고장을 잘못 짚음</span><span><i class="mk w"></i>정도(단계)만 다름</span><span><i class="ln"></i>고장 때문에 더 낸 전기요금 (누적)</span></div>
         <div class="tlsum tlv"><button class="tlplay" id="tlPlay" aria-label="재생"></button><span id="tlSum"></span></div>
       </div>
@@ -1903,11 +1914,12 @@ function tlPrep() {
 }
 function tlBuild() {
   const box = $("#tlBox"); let down = false;
-  const go = (e) => { const b = box.getBoundingClientRect(); TLS.playing = false; tlSeek(Math.round(((e.clientX - b.left - TLS.PL) / (b.width - TLS.PL - TLS.PR)) * (TLS.list.length - 1))); };
+  const go = (e) => { const b = box.getBoundingClientRect(); TLS.playing = false; tlSeek(Math.floor(((e.clientX - b.left - TLS.PL) / (b.width - TLS.PL - TLS.PR)) * TLS.list.length)); };
   box.addEventListener("pointerdown", (e) => { down = true; box.setPointerCapture(e.pointerId); go(e); });
   box.addEventListener("pointermove", (e) => { if (down) go(e); });
   box.addEventListener("pointerup", () => (down = false));
   box.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); e.stopPropagation(); TLS.playing = false; tlSeek(TLS.i + (e.key === "ArrowRight" ? 1 : -1)); } });
+  $("#tlErr").addEventListener("click", (e) => { const b = e.target.closest("button[data-i]"); if (b) { TLS.playing = false; tlSeek(+b.dataset.i); } });
   $("#tlPlay").onclick = () => { if (TLS.i >= TLS.list.length - 1) tlSeek(0); TLS.playing = !TLS.playing; TLS.last = performance.now(); TLS.acc = 0; tlRender(); };
   new ResizeObserver(() => tlDraw()).observe(box);
   // CSV 넣는 칸: 끌어다 놓거나, 누르면 파일 고르기
@@ -2045,12 +2057,15 @@ function tlDraw() {
   const box = $("#tlBox"), cv = box.querySelector("canvas"), W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
   const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const labs = [RPD.hasTruth ? "실제 상태" : "실제 (없음)", "모델 판정"];
+  g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif";
+  TLS.PL = Math.max(62, Math.ceil(Math.max(...labs.map((t) => g.measureText(t).width))) + 14); // 글자가 칸과 겹치지 않게
   const rows = TLS.list.map((ri) => RPD.rows[ri]), n = rows.length, { PL, PR } = TLS, pw = W - PL - PR;
-  const x = (i) => PL + (n > 1 ? (i / (n - 1)) * pw : 0), bw = pw / Math.max(1, n - 1);
+  const bw = pw / Math.max(1, n), x = (i) => PL + bw / 2 + i * bw; // 칸이 왼쪽 글자를 덮지 않게: 첫 칸이 PL에서 시작
   const lh = 20, lane = [4, 30], py0 = lane[1] + lh + 30, py1 = H - 22, ph = Math.max(10, py1 - py0);
   const ink = tlCss("--ink"), ink2 = tlCss("--ink2"), ink3 = tlCss("--ink3"), line = tlCss("--line2"), loss = "#FF8A6B";
   g.font = "700 12.5px PretendardEmbed, Pretendard, sans-serif"; g.textBaseline = "middle";
-  [RPD.hasTruth ? "실제 상태" : "실제 (없음)", "모델 판정"].forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 8, lane[k] + lh / 2); });
+  labs.forEach((t, k) => { g.fillStyle = ink2; g.textAlign = "right"; g.fillText(t, PL - 8, lane[k] + lh / 2); });
   rows.forEach((r, i) => [r.truth, r.pred].forEach((p, k) => { if (!p) return; g.fillStyle = tlCol(p[0], p[1]); g.globalAlpha = p[0] === "NORMAL" ? 0.55 : 1; g.fillRect(x(i) - bw / 2 + 0.5, lane[k], Math.max(1, bw - 1), lh); g.globalAlpha = 1; }));
   rows.forEach((r, i) => { if (r.ok !== false) return; g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(r.pred[0] !== r.truth[0] ? "--danger" : "--warn").trim(); g.beginPath(); g.moveTo(x(i) - 5, lane[1] + lh + 3); g.lineTo(x(i) + 5, lane[1] + lh + 3); g.lineTo(x(i), lane[1] + lh + 11); g.fill(); });
   const cum = TLS.cum, top = Math.max(1, cum[n - 1][1]) * 1.05, p10 = Math.pow(10, Math.floor(Math.log10(top))), f = top / p10, mx = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p10, y = (v) => py1 - (v / mx) * ph;
@@ -2074,6 +2089,38 @@ function tlRender() {
   tip.style.transform = `translateX(${Math.min(TLS.geo.W - tw - 4, Math.max(TLS.PL, px + 14))}px)`;
   tip.innerHTML = `<b>${r.time.getMonth() + 1}월 ${r.time.getDate()}일 ${tlHM(r.time)}</b>${r.truth ? `실제 ${tlLab(...r.truth)}<br>` : ""}모델 ${tlLab(r.pred[0], r.pred[1])} ${r.ok == null ? "" : r.ok ? "· 맞힘" : r.pred[0] !== r.truth[0] ? '<span class="bad">· 고장을 잘못 짚음</span>' : '<span class="bad w">· 정도(단계)만 다름</span>'}<br>더 낸 요금 ₩${won(Math.round((lo + hi) / 2))}`;
   $("#tlPlay").classList.toggle("on", TLS.playing);
+  tlErrList();
+}
+// 재생이 지나간 틀린 기록을 타임라인 밑에 쌓는다 (최근 것이 앞). 지금 위치가 틀린 기록이면 강조.
+function tlErrList() {
+  const box = $("#tlErr");
+  if (!RPD.hasTruth) { box.hidden = true; return; }
+  box.hidden = false;
+  const seen = [];
+  for (let i = 0; i <= TLS.i; i++) { const r = RPD.rows[TLS.list[i]]; if (r.ok === false) seen.push(i); }
+  const prev = TLS.errShown && TLS.errSc === TLS.sc && TLS.errRpd === RPD ? TLS.errShown : null;
+  const item = (i, anim) => {
+    const r = RPD.rows[TLS.list[i]], kind = r.pred[0] !== r.truth[0], t = r.time;
+    return `<button data-i="${i}" class="${kind ? "" : "w"}${anim ? " new" : ""}"><i></i>${t.getMonth() + 1}/${t.getDate()} ${tlHM(t)} · 실제 <b>${tlLab(...r.truth)}</b> → 모델 <b>${tlLab(r.pred[0], r.pred[1])}</b> · ${kind ? "고장 종류가 틀림" : "단계만 틀림"}</button>`;
+  };
+  const head = () => `<span class="h">지나간 틀린 기록 <span id="tlErrN">${seen.length}</span>개</span>`;
+  const grew = prev && prev.length && seen.length > prev.length && prev.every((v, k) => seen[k] === v);
+  if (!prev || seen.length !== prev.length || !grew && seen.some((v, k) => prev[k] !== v)) {
+    if (grew) {
+      // 새로 지나간 것만 앞에 하나씩 붙이고, 그것에만 나타나는 효과
+      const add = seen.slice(prev.length).reverse().map((i) => item(i, true)).join("");
+      box.querySelector(".h").insertAdjacentHTML("afterend", add);
+      $("#tlErrN").textContent = seen.length;
+    } else if (!seen.length) {
+      box.innerHTML = `<span class="h">틀린 기록</span><span style="padding:5px 2px">아직 없어요. 재생하다 틀린 곳(▼)을 지나면 여기에 쌓여요.</span>`;
+    } else {
+      // 장면을 바꾸거나 뒤로 옮겼을 때는 효과 없이 한 번에 다시 그림
+      box.innerHTML = head() + seen.slice().reverse().map((i) => item(i, false)).join("");
+    }
+    TLS.errShown = seen; TLS.errSc = TLS.sc; TLS.errRpd = RPD;
+  }
+  // 지금 위치 강조만 바꾼다 (다시 그리지 않음)
+  box.querySelectorAll("button[data-i]").forEach((el) => el.classList.toggle("now", +el.dataset.i === TLS.i));
 }
 // 0.25초에 한 기록. '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
 setInterval(() => {
