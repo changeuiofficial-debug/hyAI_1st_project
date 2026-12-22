@@ -438,7 +438,7 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 #tvS[data-stage="2"][data-loaded] .ss,#tvS[data-stage="2"][data-loaded] .sk,#tvS[data-stage="2"][data-loaded] h2{display:none}
 #tvS[data-stage="2"][data-loaded] .sright{padding:10px 12px;gap:8px}
 #tvS[data-stage="2"][data-loaded] .tldrop{min-height:48px}
-.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(150px,1fr) minmax(150px,1fr);grid-template-areas:"b b b" "k k k" "t t p" "c c l";gap:8px;text-align:left}
+.fd{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto minmax(150px,1fr) minmax(150px,1fr);grid-template-areas:"b b b" "k k k" "t t p" "c c l";gap:8px;text-align:left}
 .fdk{grid-area:k;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .fk,.fp{border:1px solid var(--line);border-radius:10px;background:var(--bg2);min-width:0}
 .fk{padding:8px 12px;display:flex;flex-direction:column;gap:1px}
@@ -481,10 +481,10 @@ body.replay .toast{top:14px!important;bottom:auto!important}
 .fbar .tlerr{flex:1;min-width:0;height:32px;align-items:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none}
 .fbar .tlerr>*{flex:none}
 .fpl{overflow:hidden}
-.flog{flex:1;min-height:0;overflow:auto}
-.flog table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-.flog th{position:sticky;top:0;background:var(--bg2);text-align:right;font-weight:700;color:var(--ink3);padding:3px 6px;border-bottom:1px solid var(--line2);white-space:nowrap}
-.flog td{text-align:right;padding:3px 6px;border-bottom:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.flog{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.flog table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+.flog th{position:sticky;top:0;background:var(--bg2);text-align:right;font-weight:700;color:var(--ink3);padding:3px 3px;border-bottom:1px solid var(--line2);white-space:normal;line-height:1.2;vertical-align:bottom;word-break:keep-all}
+.flog td{text-align:right;padding:3px 3px;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid var(--line);color:var(--ink2);white-space:nowrap}
 .flog th:first-child,.flog td:first-child{text-align:left}
 .flog td.l{font-weight:700;color:var(--ink)}
 .flog td.r{font-weight:800;text-align:center}
@@ -780,7 +780,7 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
       <div class="sleft">
         <h3 class="st"><span class="sn">1</span>시험 문제 800개 <small>고장 종류마다 200개</small></h3>
         <div class="spanels" id="tvSP"></div>
-        <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>고장을 잘못 짚음</span><span><i class="ng w"></i>정도(단계)만 다름</span><span><i></i>아직</span></div>
+        <div class="slg"><span><i class="ok"></i>맞힘</span><span><i class="ng"></i>고장/심각도 잘못 짚음</span><span><i class="ng w"></i>심각도를 잘못 짚음</span><span><i></i>아직</span></div>
         <div class="swhy" id="tvSW"></div>
       </div>
       <div class="sright">
@@ -805,12 +805,12 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
             <label class="fspd">배속 <input type="range" id="tlSpd" min="0" max="5" step="1" value="0" aria-label="재생 배속"><b id="tlSpdT">×1</b><small id="tlSpdS">1초에 10분</small></label>
           </div>
           <div class="fp fpl"><h4>실시간 기록 <small>운전 10분 = 1초마다 한 줄씩</small></h4>
-            <div class="flog"><table><thead><tr><th>시각</th><th>냉수 입구</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>증발 용량</th><th>모델 판정</th><th>확신도</th></tr></thead><tbody id="fLog"></tbody></table></div>
+            <div class="flog"><table><colgroup><col style="width:12%"><col><col><col><col><col><col style="width:19%"><col style="width:10%"></colgroup><thead><tr><th>시각</th><th>냉수 입구</th><th>냉수 출구</th><th>냉각수 출구</th><th>응축 용량</th><th>증발 용량</th><th>모델 판정</th><th>확신도</th></tr></thead><tbody id="fLog"></tbody></table></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn s1" id="tvSkip">시험 800개 건너뛰기 →</button><button class="sgo s1" id="tvGoReal" hidden>실제 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
+    <div class="sctl"><button class="tvbtn s1" id="tvSAgain">▶ 처음부터 다시 보기</button><button class="tvbtn s1" id="tvSkip">시험 800개 건너뛰기 →</button><button class="sgo s1" id="tvGoReal" hidden>가상 데이터 사용 →</button><button class="tvbtn s2" id="tvBack">← 시험 800개로 돌아가기</button></div>
   </section>
   <div class="tvtop">
     <div class="tvhl"><div id="tvHl"></div><p id="tvHs"></p></div>
@@ -832,8 +832,8 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
       <h3>점수</h3>
       <div class="tvscore">
         <div class="ok"><span>맞힘</span><b id="tvOk">0</b></div>
-        <div class="x"><span>고장을 잘못 짚음</span><b id="tvX">0</b></div>
-        <div class="w"><span>정도만 다름</span><b id="tvW">0</b></div>
+        <div class="x"><span>고장/심각도 잘못 짚음</span><b id="tvX">0</b></div>
+        <div class="w"><span>심각도를 잘못 짚음</span><b id="tvW">0</b></div>
       </div>
       <div class="tvacc adv"><span>고장 종류 정확도</span><b id="tvA1">–</b><span>종류 + 단계 정확도</span><b id="tvA2">–</b></div>
     </div>
@@ -851,8 +851,8 @@ header,footer,#tags,#heat{transition:opacity .25s var(--ease-out)}
       <div class="tvlg">
         <span><i class="s" style="box-shadow:inset 0 0 0 1px var(--line2)"></i>아직 안 풂</span>
         <span><i class="s" style="background:color-mix(in srgb,var(--g500) 42%,transparent)"></i>맞힘</span>
-        <span><i class="s" style="background:var(--danger)"></i>고장을 잘못 짚음</span>
-        <span><i class="s" style="box-shadow:inset 0 0 0 2px var(--warn)"></i>정도만 다름</span>
+        <span><i class="s" style="background:var(--danger)"></i>고장/심각도 잘못 짚음</span>
+        <span><i class="s" style="box-shadow:inset 0 0 0 2px var(--warn)"></i>심각도를 잘못 짚음</span>
       </div>
     </div>
     <div class="tvwrap" id="tvWrap"></div>
@@ -1721,7 +1721,7 @@ const SS = { stage: 1 }; // 리플레이 단계: 1 = 시험 800개, 2 = 실제 �
 const tvKind = (r) => (r.t[0] !== r.p[0] ? "x" : r.t[1] !== r.p[1] ? "w" : "ok");
 const tvName = (c, sl) => (c === 0 ? "정상" : `${TC.ko[c]} ${sl}단계`);
 const tvShort = (c, sl) => (c === 0 ? "정상" : `${TC.sh[c]} ${sl}단계`);
-const KIND = { ok: "맞힘", x: "고장을 잘못 짚음", w: "고장 정도만 다름" };
+const KIND = { ok: "맞힘", x: "고장/심각도 잘못 짚음", w: "심각도를 잘못 짚음" };
 const pct = (v) => `${(v * 100).toFixed(v > 0.995 || v < 0.005 ? 0 : 1)}%`;
 const fKo = (k) => TV.featureKo[k].replace(/ \(.*\)$/, "");
 const fUnit = (k) => (TV.featureKo[k].match(/\(([^)]*)\)$/) || [, ""])[1];
@@ -1789,7 +1789,7 @@ const tvSimple = () => $("#tv").classList.contains("simple");
 // 단순 화면 글: 큰 숫자 한 줄, 고장 종류별 맞힌 수, 틀린 이유 몇 줄
 function tvSimpleText(n, ok, errs) {
   const N = TV.rows.length, done = n >= N;
-  $("#tvGoReal").hidden = !done || !FOREST_B64; // 시험이 끝나면 '실제 데이터 사용' 버튼이 나온다
+  $("#tvGoReal").hidden = !done || !FOREST_B64; // 시험이 끝나면 '가상 데이터 사용' 버튼이 나온다
   $("#tvSkip").hidden = done; // 끝나기 전에는 '시험 800개 건너뛰기' (모델 데이터는 아래에서 선언되므로 여기서 읽지 않음)
   if (SS.stage !== 1) return;
   // 앞의 '800문제'는 고정, 틀린 수와 정확도(지금까지 푼 것 기준)만 바뀐다
@@ -1838,7 +1838,7 @@ function tvShow(i) {
   if (i < 0) { box.innerHTML = `<h3>문제 하나 자세히</h3><p class="lead">▶ 를 누르면 모델이 지금 풀고 있는 문제가 여기에 나와요. 가운데 칸이나 아래 '틀린 문제'를 눌러도 돼요.</p>`; return; }
   const r = TV.rows[i], k = tvKind(r), played = !!T.played[i];
   const nm = TV.normals[r.op], dev = r.s.map((v, j) => ({ k: j, d: v - nm[j], z: (v - nm[j]) / (TV.spread[j] || 1) })).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 6);
-  const verd = { ok: "✓ 맞힘", x: "✕ 잘못 짚음", w: "● 정도만 다름" }[k];
+  const verd = { ok: "✓ 맞힘", x: "✕ 고장/심각도 잘못 짚음", w: "● 심각도를 잘못 짚음" }[k];
   const bar = (label, v, col, tr) => `<div class="bar"><span class="${tr ? "tr" : ""}">${label}</span><div class="bg"><i style="width:${(v * 100).toFixed(1)}%;background:${col}"></i></div><b>${pct(v)}</b></div>`;
   const sp = [...r.sp].sort((a, b) => a[0] - b[0]);
   const zc = (z) => (Math.abs(z) < 2 ? "var(--ink3)" : Math.abs(z) < 4 ? "var(--warn)" : "var(--danger)");
@@ -2053,7 +2053,7 @@ function sStage(n) {
   if (n === 1) { TLS.playing = false; $("#tvSK").textContent = S1TXT.sk; $("#tvSS").innerHTML = S1TXT.ss; tvRefresh(); return; }
   // 2단계에 들어올 때마다 비운 채로 시작한다: 모델 이름 + CSV 칸 + [가상 데이터 넣어보기]만
   RPD = null; TLS.playing = false; TLS.geo = null; delete $("#tvS").dataset.loaded; tlSay(TL_DROP0); $("#fLog").innerHTML = ""; TLS.logRpd = null;
-  { $("#tvSK").textContent = "실제 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓아 보세요. 없으면 밑의 <b>칠러 센서 시계열 데이터(가상)</b> 아이콘을 끌어다 놓으면 돼요."; }
+  { $("#tvSK").textContent = "가상 데이터 사용"; $("#tvSH").innerHTML = "운전 기록을 넣으면 <em>모델이 바로 판정</em>해요"; $("#tvSS").innerHTML = "CSV 파일을 아래 칸에 끌어다 놓아 보세요. 없으면 밑의 <b>칠러 센서 시계열 데이터(가상)</b> 아이콘을 끌어다 놓으면 돼요."; }
 }
 function tlHeadline() {
   const rows = RPD.rows, n = rows.length, ok = rows.filter((r) => r.ok).length, f = rows.filter((r) => r.pred[0] !== "NORMAL").length;
@@ -2254,13 +2254,15 @@ function fdLive() {
   if ($("#fkLive").textContent !== txt) { $("#fkLive").classList.toggle("off", !on); $("#fkLive").textContent = txt; }
 }
 // 실시간 기록 표: 새로 지나간 기록만 위에 한 줄씩 붙인다 (뒤로 옮기거나 장면을 바꾸면 다시 그림)
+// 실시간 기록 표 안에서만 쓰는 짧은 판정 이름: "유량 4단계" · "가스 2단계" · "누설 3단계"
+const fdShort = (l, sl) => (l === "NORMAL" ? "정상" : `${{ CONDENSER_FLOW: "유량", NON_CONDENSABLES: "가스", REFRIGERANT_LEAK: "누설" }[l] || l} ${sl}단계`);
 function fdLog(i) {
   const tb = $("#fLog"), L = TLS.list, same = TLS.logSc === TLS.sc && TLS.logRpd === RPD;
   const fI = fdFi("TEI"), fT = fdFi("TEO"), fC = fdFi("TCO"), fK = fdFi("Cond_Capacity"), fE = fdFi("Evap_Capacity");
   const row = (k, anim) => {
     const r = RPD.rows[L[k]], f = r.pred[0] !== "NORMAL";
     return `<tr class="${f ? "f" : ""}${anim ? " new" : ""}"><td>${tlHM(r.time)}</td><td>${fdNum(r.x[fI])}</td><td>${fdNum(r.x[fT])}</td><td>${fdNum(r.x[fC])}</td><td>${fdNum(r.x[fK])}</td><td>${fdNum(r.x[fE])}</td>`
-      + `<td class="l" style="color:${tlCol(r.pred[0], r.pred[1])}">${tlLab(r.pred[0], r.pred[1])}</td><td>${Math.round(r.pred[2] * 100)}%</td></tr>`;
+      + `<td class="l" style="color:${tlCol(r.pred[0], r.pred[1])}" title="${tlLab(r.pred[0], r.pred[1])}">${fdShort(r.pred[0], r.pred[1])}</td><td>${Math.round(r.pred[2] * 100)}%</td></tr>`;
   };
   const MAX = 80;
   if (same && i > TLS.logN && i - TLS.logN <= 8) {
@@ -2274,7 +2276,7 @@ function fdLog(i) {
   TLS.logN = i; TLS.logSc = TLS.sc; TLS.logRpd = RPD;
 }
 // 1초에 한 기록(= 운전 10분). 화면은 기록이 들어올 때 1초에 한 번만 새로 그린다.
-// '실제 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
+// '가상 데이터 사용'을 눌러 2단계로 왔을 때만 돈다.
 const TL_STEP = 1000;
 // 배속 슬라이더: ×1 = 1초에 기록 하나(운전 10분)
 const TL_SPD = [1, 2, 3, 5, 10, 20];
