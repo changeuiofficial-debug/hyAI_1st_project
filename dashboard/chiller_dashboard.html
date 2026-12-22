@@ -28,6 +28,7 @@ button{cursor:pointer;background:none;border:0}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:grab;touch-action:none}
 #scene.drag{cursor:grabbing}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.tag.sensor{display:none!important}
 
 /* ---------- 3D 위 꼬리표 ---------- */
 .tag{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .45s var(--ease-out);will-change:transform}
@@ -2374,7 +2375,8 @@ const ISO = new THREE.Vector3(1, 0.92, 1).normalize();
 const cam = { c: new THREE.Vector3(0.3, 0, 0), d: 56, tc: new THREE.Vector3(0.6, 0, 0.4), td: 56, yaw: 0, pitch: 0, ty: 0, tp: 0 };
 function setCameraTarget() { const v = VIEWS[S.layer]; cam.tc.set(...v.c); cam.td = v.d; }
 // 마우스 끌기로 시점 돌리기 (좌우 = 회전, 위아래 = 높이). 두 번 누르면 원래 각도로.
-const EL0 = Math.asin(ISO.y), EL_MIN = 0.12, EL_MAX = 1.45;
+// 기본 시점: 처음 각도에서 왼쪽으로 0.45 rad(약 26°) 돌리고 0.18 rad(약 10°) 낮춤. 3D는 1.5배 크게.
+const AZ0 = Math.PI / 4 - 0.45, EL0 = Math.asin(ISO.y) - 0.18, EL_MIN = 0.12, EL_MAX = 1.45, VIEW_SCALE = 1.5;
 const drag = { on: false, x: 0, y: 0, az: 0, el: 0, taz: 0, tel: 0 };
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
@@ -2453,9 +2455,9 @@ function frame(now) {
   // 카메라
   cam.c.lerp(cam.tc, k); cam.d += (cam.td - cam.d) * k; cam.yaw += (cam.ty - cam.yaw) * k; cam.pitch += (cam.tp - cam.pitch) * k;
   const kd = drag.on ? 0.35 : 0.12; drag.az += (drag.taz - drag.az) * kd; drag.el += (drag.tel - drag.el) * kd;
-  const az = Math.PI / 4 + cam.yaw + drag.az, el = Math.min(EL_MAX, Math.max(EL_MIN, EL0 + cam.pitch * 0.9 + drag.el));
+  const az = AZ0 + cam.yaw + drag.az, el = Math.min(EL_MAX, Math.max(EL_MIN, EL0 + cam.pitch * 0.9 + drag.el));
   const dir = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
-  drag.z += (drag.tz - drag.z) * 0.15; camera.position.copy(cam.c).addScaledVector(dir, cam.d * drag.z); camera.lookAt(cam.c);
+  drag.z += (drag.tz - drag.z) * 0.15; camera.position.copy(cam.c).addScaledVector(dir, (cam.d * drag.z) / VIEW_SCALE); camera.lookAt(cam.c);
   // 설비
   for (const id in OBJ) {
     const o = OBJ[id], show = S.layer === "all" || o.circuit === S.layer ? 1 : 0, gh = ghostFor(id);
