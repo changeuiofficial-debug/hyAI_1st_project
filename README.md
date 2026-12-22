@@ -1,60 +1,82 @@
-# 증발기 유량 감소를 뺀 고장 위치 평가
-
-원본 5,000행에서 증발기 유량 감소 1,000행을 빼고, 남은 4개 클래스로 고장 위치와 강도를 학습합니다. 결과 그림은 화면과 `outputs` 폴더에서 볼 수 있습니다.
-
-증발기 유량 감소는 전력 사용량 증가에 따른 전기 요금 영향이 크지 않다고 판단해 평가 대상에서 제외했습니다.
-
-확인할 때는 이미 저장된 모델과 시험 CSV를 씁니다. 프로젝트 폴더에서 아래만 실행합니다.
-
-```powershell
-uv sync
-uv run python -m src.diagnose
-uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766
+## Flow Chart
+```mermaid
+flowchart LR
+  A[FrostByte_2019.csv<br/>원본데이터] --> B[split_dataset.py<br/>전처리·분할]
+  B --> C[train.py<br/>Random Forest 학습]
+  C --> M[(model.joblib<br/>학습이 끝난 모델 저장해둔 파일)]
+  M --> D[evaluate_rf.py<br/>성능 평가]
+  M --> E[diagnose.py<br/>고장 진단]
+  E --> F[cost.py<br/>추가 요금]
+  D --> G[app.py<br/>결과화면]
+  F --> G
 ```
 
-`uv sync`가 `.python-version`의 파이썬 3.13과 `uv.lock`에 적힌 패키지 버전으로 가상환경을 만듭니다. 그 버전이 없는 컴퓨터에서는 `uv`가 파이썬 3.13을 받아서 설치합니다.
+## 폴더 구성
 
-`src.diagnose`는 저장된 `outputs/model.joblib`을 불러 `dataset/test/test.csv`의 센서 값만 넣고, 행마다 정상인지, 어디 고장인지, 고장 단계가 무엇인지 터미널에 출력합니다. 결과는 `outputs/diagnose_results.csv`에도 저장합니다. 에디터에서 `src/diagnose.py`를 직접 실행해도 되고, 다른 CSV를 쓰려면 `uv run python -m src.diagnose 파일경로`를 실행합니다.
-
-추가 전기요금은 `uv run python -m src.cost`로 계산합니다. 이 명령은 `outputs/diagnose_results.csv`의 고장 유형과 고장 심각도를 읽고, 2026년 전체 날짜에서 구한 한 달 추가 요금의 최소~최대를 출력합니다. 결과는 `outputs/cost_results.csv`에 저장합니다. 계산식은 `칠러_추가요금_계산기.ipynb`와 같습니다. 날짜를 지정해 시간당, 하루, 한 달 요금을 보려면 `uv run python -m src.cost --date 2026-07-15`를 실행합니다.
-
-학습을 다시 할 때만 아래를 실행합니다.
-
-```powershell
-uv run python -m src.split_dataset
-uv run python -m src.train
+```
+hyAI_1st_project/
+├── app.py            # 브라우저 화면 (탭 6개)
+├── src/              # 계산 코드
+│   ├── split_dataset.py   # 원본 → 학습/시험 CSV 나누기
+│   ├── train.py           # 학습하고 점수·그림 저장
+│   ├── diagnose.py        # 저장된 모델로 CSV 진단
+│   ├── evaluate_rf.py     # 상세 평가 + 교차검증
+│   ├── tuning.py          # 하이퍼파라미터 비교
+│   ├── cost.py            # 고장별 추가 전기요금 계산
+│   └── ...                # 설정, 모델, 그림 (상세설명 7장)
+├── dataset/          # train/train.csv 3,200행, test/test.csv 800행,
+│                     # allocation.csv (유형·심각도별로 학습/시험에 몇 행씩 갔는지)
+├── outputs/          # 모델 파일, 점수, 그림, rf_eval/ 상세 평가 결과
+├── assets/           # 냉동기 그림
+├── html/             # 별도 HTML 페이지
+└── docs/상세설명.md   # 자세한 설명
 ```
 
-`src.split_dataset`이 원본 CSV를 `dataset/train/train.csv`와 `dataset/test/test.csv`로 나눕니다. 시험은 클래스마다 200행이고, 강도 개수는 원래 비율입니다.
+## 빠른 시작
 
-데이터는 `dataset/raw/FrostByte_2019.csv`를 읽습니다.
-
-## 시각화해서 보기
-
-저장된 모델과 `outputs` 결과가 있으면, 프로젝트 폴더에서 아래 명령을 실행합니다.
+**준비물**: Windows PowerShell, [uv](https://docs.astral.sh/uv/) (파이썬 3.13은 uv가 자동으로 받습니다)
 
 ```powershell
-uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766
+cd hyAI_1st_project                  # 프로젝트 폴더로 이동 (예: cd "C:\...\hyAI_1st_project")
+uv sync                              # 가상환경 만들기 (처음 한 번)
+uv run python -m src.diagnose        # 시험 데이터 800행 진단
+uv run python -m src.evaluate_rf     # 유형별·심각도별 점수와 교차검증
+uv run python -m src.cost            # 진단 결과로 추가 전기요금 계산
+uv run streamlit run app.py --server.address 127.0.0.1 --server.port 8766   # 화면 열기
 ```
 
-브라우저에서 http://127.0.0.1:8766 이 열립니다. 자동으로 안 열리면 그 주소를 직접 입력합니다. 화면을 끝낼 때는 이 명령을 실행한 터미널에서 Ctrl+C 를 누릅니다.
+- 진단 결과는 터미널과 `outputs/diagnose_results.csv`에 나옵니다. 다른 CSV는 `uv run python -m src.diagnose 파일경로`로 진단합니다.
+- `src.cost`는 `outputs/diagnose_results.csv`의 고장 유형·심각도를 읽고, 2026년 전체 날짜로 구한 한 달 추가 요금의 최소~최대를 `outputs/cost_results.csv`에 저장합니다. 날짜를 정하려면 `--date 2026-07-15`를 붙입니다.
+- 화면은 브라우저 http://127.0.0.1:8766 에서 열리고, 터미널에서 `Ctrl+C`로 끕니다.
+- 저장된 모델(`outputs/model.joblib`)을 쓰므로 학습은 다시 하지 않습니다. 다시 학습하는 방법은 [상세설명 8장](docs/상세설명.md#8-명령어-모음)을 보세요.
 
-화면 탭은 다섯 개입니다.
+# 냉동기(칠러) 고장 진단 – 랜덤 포레스트
 
-- **설비 그림**: 정상, 뜨거운 쪽 판, 높은 압력 쪽, 차가운 쪽 판이나 압축기를 고릅니다. 그림 위 센서 숫자가 그 상태의 중앙값으로 움직입니다. 정상은 SL0입니다.
-- **예측 확인**: `dataset/test/test.csv` 800행을 모델에 넣었을 때, 행마다 모델이 말한 고장 위치와 단계, 위치·단계 1·2순위와 확률. 정답과 다른 행만 보려면 **위치 다름** 또는 **단계 다름**을 고릅니다. 행 번호를 고르면 그 행의 전체 순위를 봅니다.
-- **데이터 구성**: 원본에서 증발기 유량 감소를 뺀 행 수, 클래스마다 학습 800행·시험 200행, 시험 200행이 강도별로 어떻게 나뉘었는지.
-- **센서 변화**: 응축기 유량 감소, 불응축 가스, 냉매 누설에서 센서 중앙값이 정상과 어떻게 다른지. 색과 막대는 정상 표준편차 3배에서 잘랐고, 적힌 숫자는 실제 중앙값입니다.
-- **모델 성능**: 시험 정확도, 모델별 비교표, 혼동행렬, 클래스별 점수, 센서 중요도, 고장 위치별 센서 중요도.
+냉동기 센서 숫자 19개만 보고 **고장이 났는지, 어디가 고장인지, 얼마나 심한지**를 맞히는 프로그램입니다.
+자세한 설명(용어, 데이터, 파일별 역할, 설정, 문제 해결)은 [docs/상세설명.md](docs/상세설명.md)에 있습니다.
 
-브라우저 없이 그림 파일만 보려면 `outputs` 폴더를 엽니다.
+## 결과 요약
 
-- `class_counts.png`: 클래스별 행 수
-- `sensor_shift_heatmap.png`: 세 고장의 센서 차이를 한 그림으로
-- `sensor_shift_condenser.png`, `sensor_shift_gas.png`, `sensor_shift_leak.png`: 고장별 센서 중앙값
-- `confusion_matrix.png`: 시험 데이터 혼동행렬
-- `model_comparison.csv`, `model_comparison.png`: 같은 시험 데이터로 본 모델별 위치 점수
-- `why_random_forest.pptx`: 비교 그래프와 한 줄 결론, 위치·위치별·단계 센서 중요도, 코드 실행과 로컬 서버로 확인하는 방법
-- `feature_importance.png`: 고장 위치 모델의 센서 중요도
-- `feature_importance_by_fault.png`: 고장 위치별 센서 중요도
-- `feature_importance_severity.png`: 고장 단계 모델의 센서 중요도
+| 항목 | 값 | 출처 |
+|---|---|---|
+| 데이터 | `FrostByte_2019.csv` 5,000행 중 4,000행 사용 (학습 3,200 · 시험 800) | `outputs/metrics.json` |
+| 평가에서 뺀 고장 | 증발기 유량 감소 1,000행 | `outputs/metrics.json` |
+| 맞히는 것 | 고장 유형 4가지(정상, 응축기 유량 감소, 불응축 가스, 냉매 누설) + 심각도(SL) | `src/model_rf.py` |
+| 시험 정확도 (유형) | 0.994 (800행 중 795행) | `outputs/rf_eval/test_overall.csv` |
+| 시험 정확도 (유형+심각도) | 0.983 | `outputs/rf_eval/test_overall.csv` |
+| 5겹 교차검증 (유형) | 0.988 ± 0.004 | `outputs/rf_eval/cv_overall.csv` |
+
+증발기 유량 감소는 전력 사용량 증가에 따른 전기 요금 영향이 크지 않다고 판단해 평가에서 제외했습니다.
+
+## 화면 탭
+
+설비 그림 · 예측 확인 · 데이터 구성 · 센서 변화 · 모델 성능 · **하이퍼파라미터 비교**
+
+- **모델 성능** 탭 아래쪽에 `src/evaluate_rf.py`의 상세 평가(시험 CSV, 교차검증)가 나옵니다.
+- **하이퍼파라미터 비교** 탭(`src/tuning.py`)에서 나무 개수 등을 바꿔 교차검증·시험 점수를 비교합니다. 저장된 모델은 바뀌지 않습니다.
+
+## 더 보기
+
+- [용어 설명](docs/상세설명.md#3-핵심-개념) · [데이터](docs/상세설명.md#4-데이터) · [결과 상세](docs/상세설명.md#6-결과)
+- [파일별 역할](docs/상세설명.md#7-폴더-구성과-파일-역할) · [설정값](docs/상세설명.md#9-설정값) · [문제 해결](docs/상세설명.md#11-문제-해결)
+- [한계와 시연용 사본](docs/상세설명.md#12-한계와-시연용-사본) · [변경 이력](docs/상세설명.md#13-변경-이력)
