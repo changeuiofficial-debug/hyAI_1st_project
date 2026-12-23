@@ -24,7 +24,7 @@ hyAI_1st_project/
 │   ├── tuning.py          # 하이퍼파라미터 비교
 │   ├── cost.py            # 고장별 추가 전기요금 계산
 │   └── ...                # 설정, 모델, 그림 (상세설명 7장)
-├── notebooks/        # 추가 전기요금 계산 notebook파일 (cost.py의 바탕)
+|
 ├── dataset/          # raw/FrostByte_2019.csv 원본 5,000행,
 │                     # train/train.csv 3,200행, test/test.csv 800행,
 │                     # allocation.csv (유형·심각도별로 학습/시험에 몇 행씩 갔는지)
